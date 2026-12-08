@@ -1,0 +1,1734 @@
+{
+ "qwen": {
+  "overall": {
+   "NoLLM": 0.7043568303058418,
+   "Default": 0.7014468557341403,
+   "Unpatched_callopenai": 0.5589727813126484,
+   "Default_bothpatched": 0.7095985460209961,
+   "Unpatched_both_nollm_diff018": 0.6931459215383173,
+   "Calibrated": 0.7195524382226164,
+   "MinMaxOnly": 0.726161086057608
+  },
+  "by_src": {
+   "NoLLM": {
+    "Defects4J-Real": 0.7130163630194924,
+    "Bears-Real": 0.534159321571442,
+    "BugSwarm-Real": 0.8658948063265909
+   },
+   "Default": {
+    "Defects4J-Real": 0.73028284713381,
+    "Bears-Real": 0.49691343473923266,
+    "BugSwarm-Real": 0.8771442853293789
+   },
+   "Unpatched_callopenai": {
+    "Defects4J-Real": 0.7077889660014219,
+    "Bears-Real": 0.08561099011626223,
+    "BugSwarm-Real": 0.8835183878202609
+   },
+   "Default_bothpatched": {
+    "Defects4J-Real": 0.6991124403471097,
+    "Bears-Real": 0.5566018087729623,
+    "BugSwarm-Real": 0.8730813889429165
+   },
+   "Unpatched_both_nollm_diff018": {
+    "Defects4J-Real": 0.6854924303889873,
+    "Bears-Real": 0.534159321571442,
+    "BugSwarm-Real": 0.8597860126545224
+   },
+   "Calibrated": {
+    "Defects4J-Real": 0.6993866422878264,
+    "Bears-Real": 0.5836466696527409,
+    "BugSwarm-Real": 0.8756240027272816
+   },
+   "MinMaxOnly": {
+    "Defects4J-Real": 0.7328121266257873,
+    "Bears-Real": 0.5727294114591215,
+    "BugSwarm-Real": 0.8729417200879152
+   }
+  },
+  "wil": {
+   "Default_vs_Unpatched": [
+    0.1424740744214921,
+    141,
+    292,
+    17,
+    2.549300775158986e-24
+   ],
+   "Unpatched_vs_NoLLM": [
+    -0.1453840489931934,
+    50,
+    249,
+    151,
+    3.912305158505023e-20
+   ],
+   "Bothpatched_vs_Default": [
+    0.00815169028685567,
+    65,
+    338,
+    47,
+    0.05124143925163324
+   ]
+  },
+  "dist": {
+   "Defects4J-Real": {
+    "cos_mean_all": 0.7946632015131443,
+    "cos_same": 0.9084527295357199,
+    "cos_diff": 0.7177055806312767,
+    "frac_sem_ge_080": 0.9741650491934944,
+    "frac_cos_gt_080": 0.4216585235258684,
+    "mm_same": 0.7637716546004798,
+    "mm_diff": 0.283604369584042,
+    "gap_raw": 0.09537357445222161,
+    "gap_mm": 0.4801672850164378,
+    "n_pairs": 14941
+   },
+   "Bears-Real": {
+    "cos_mean_all": 0.7458702629083215,
+    "cos_same": 0.7606874633811372,
+    "cos_diff": 0.6816628836939584,
+    "frac_sem_ge_080": 0.9890051350664957,
+    "frac_cos_gt_080": 0.3145832171903939,
+    "mm_same": 0.4525236794366866,
+    "mm_diff": 0.27215774755670413,
+    "gap_raw": 0.03951228984358934,
+    "gap_mm": 0.18036593187998246,
+    "n_pairs": 322878
+   },
+   "BugSwarm-Real": {
+    "cos_mean_all": 0.7933799166561083,
+    "cos_same": 0.8966305414008258,
+    "cos_diff": 0.6798616440567957,
+    "frac_sem_ge_080": 0.9447608116658573,
+    "frac_cos_gt_080": 0.45681955296575877,
+    "mm_same": 0.7620476638592564,
+    "mm_diff": 0.25121534769302417,
+    "gap_raw": 0.10838444867201502,
+    "gap_mm": 0.5108323161662323,
+    "n_pairs": 67959
+   }
+  },
+  "sweep": {
+   "val|0.0|Cal": [
+    0.7152189324519774,
+    0.0,
+    {
+     "Defects4J-Real": 0,
+     "Bears-Real": 0,
+     "BugSwarm-Real": 0
+    }
+   ],
+   "val|0.0|MM": [
+    0.7152189324519774,
+    0.0,
+    {
+     "Defects4J-Real": 0,
+     "Bears-Real": 0,
+     "BugSwarm-Real": 0
+    }
+   ],
+   "val|0.1|Cal": [
+    0.7152189324519774,
+    0.0,
+    {
+     "Defects4J-Real": 0,
+     "Bears-Real": 0,
+     "BugSwarm-Real": 0
+    }
+   ],
+   "val|0.1|MM": [
+    0.7152189324519774,
+    0.0,
+    {
+     "Defects4J-Real": 0,
+     "Bears-Real": 0,
+     "BugSwarm-Real": 0
+    }
+   ],
+   "val|0.2|Cal": [
+    0.7348456633876431,
+    0.13333333333333333,
+    {
+     "Defects4J-Real": 0,
+     "Bears-Real": 2,
+     "BugSwarm-Real": 0
+    }
+   ],
+   "val|0.2|MM": [
+    0.7257192817835294,
+    0.13333333333333333,
+    {
+     "Defects4J-Real": 0,
+     "Bears-Real": 2,
+     "BugSwarm-Real": 0
+    }
+   ],
+   "val|0.3|Cal": [
+    0.7348456633876431,
+    0.3333333333333333,
+    {
+     "Defects4J-Real": 0,
+     "Bears-Real": 5,
+     "BugSwarm-Real": 0
+    }
+   ],
+   "val|0.3|MM": [
+    0.7279505274256278,
+    0.3333333333333333,
+    {
+     "Defects4J-Real": 0,
+     "Bears-Real": 5,
+     "BugSwarm-Real": 0
+    }
+   ],
+   "val|0.4|Cal": [
+    0.7348456633876431,
+    0.3333333333333333,
+    {
+     "Defects4J-Real": 0,
+     "Bears-Real": 5,
+     "BugSwarm-Real": 0
+    }
+   ],
+   "val|0.4|MM": [
+    0.7279505274256278,
+    0.3333333333333333,
+    {
+     "Defects4J-Real": 0,
+     "Bears-Real": 5,
+     "BugSwarm-Real": 0
+    }
+   ],
+   "val|0.5|Cal": [
+    0.7348456633876431,
+    0.3333333333333333,
+    {
+     "Defects4J-Real": 0,
+     "Bears-Real": 5,
+     "BugSwarm-Real": 0
+    }
+   ],
+   "val|0.5|MM": [
+    0.7279505274256278,
+    0.3333333333333333,
+    {
+     "Defects4J-Real": 0,
+     "Bears-Real": 5,
+     "BugSwarm-Real": 0
+    }
+   ],
+   "val|0.6|Cal": [
+    0.7348456633876431,
+    0.4666666666666667,
+    {
+     "Defects4J-Real": 0,
+     "Bears-Real": 5,
+     "BugSwarm-Real": 2
+    }
+   ],
+   "val|0.6|MM": [
+    0.7279505274256278,
+    0.4666666666666667,
+    {
+     "Defects4J-Real": 0,
+     "Bears-Real": 5,
+     "BugSwarm-Real": 2
+    }
+   ],
+   "val|1.01|Cal": [
+    0.7507110480030278,
+    1.0,
+    {
+     "Defects4J-Real": 5,
+     "Bears-Real": 5,
+     "BugSwarm-Real": 5
+    }
+   ],
+   "val|1.01|MM": [
+    0.7438159120410125,
+    1.0,
+    {
+     "Defects4J-Real": 5,
+     "Bears-Real": 5,
+     "BugSwarm-Real": 5
+    }
+   ],
+   "test|0.0|Cal": [
+    0.7043568303058418,
+    0.0,
+    {
+     "Defects4J-Real": 0,
+     "Bears-Real": 0,
+     "BugSwarm-Real": 0
+    }
+   ],
+   "test|0.0|MM": [
+    0.7043568303058418,
+    0.0,
+    {
+     "Defects4J-Real": 0,
+     "Bears-Real": 0,
+     "BugSwarm-Real": 0
+    }
+   ],
+   "test|0.1|Cal": [
+    0.7048207435307063,
+    0.0022222222222222222,
+    {
+     "Defects4J-Real": 0,
+     "Bears-Real": 1,
+     "BugSwarm-Real": 0
+    }
+   ],
+   "test|0.1|MM": [
+    0.7048207435307063,
+    0.0022222222222222222,
+    {
+     "Defects4J-Real": 0,
+     "Bears-Real": 1,
+     "BugSwarm-Real": 0
+    }
+   ],
+   "test|0.2|Cal": [
+    0.7128518903338518,
+    0.12444444444444444,
+    {
+     "Defects4J-Real": 0,
+     "Bears-Real": 56,
+     "BugSwarm-Real": 0
+    }
+   ],
+   "test|0.2|MM": [
+    0.7106893100944662,
+    0.12444444444444444,
+    {
+     "Defects4J-Real": 0,
+     "Bears-Real": 56,
+     "BugSwarm-Real": 0
+    }
+   ],
+   "test|0.3|Cal": [
+    0.7199474931604449,
+    0.27555555555555555,
+    {
+     "Defects4J-Real": 0,
+     "Bears-Real": 124,
+     "BugSwarm-Real": 0
+    }
+   ],
+   "test|0.3|MM": [
+    0.7164406971055066,
+    0.27555555555555555,
+    {
+     "Defects4J-Real": 0,
+     "Bears-Real": 124,
+     "BugSwarm-Real": 0
+    }
+   ],
+   "test|0.4|Cal": [
+    0.7208422000127507,
+    0.32222222222222224,
+    {
+     "Defects4J-Real": 0,
+     "Bears-Real": 145,
+     "BugSwarm-Real": 0
+    }
+   ],
+   "test|0.4|MM": [
+    0.717089405743107,
+    0.32222222222222224,
+    {
+     "Defects4J-Real": 0,
+     "Bears-Real": 145,
+     "BugSwarm-Real": 0
+    }
+   ],
+   "test|0.5|Cal": [
+    0.7220753317626795,
+    0.34,
+    {
+     "Defects4J-Real": 0,
+     "Bears-Real": 150,
+     "BugSwarm-Real": 3
+    }
+   ],
+   "test|0.5|MM": [
+    0.7186389477261584,
+    0.34,
+    {
+     "Defects4J-Real": 0,
+     "Bears-Real": 150,
+     "BugSwarm-Real": 3
+    }
+   ],
+   "test|0.6|Cal": [
+    0.722048109606177,
+    0.3688888888888889,
+    {
+     "Defects4J-Real": 0,
+     "Bears-Real": 150,
+     "BugSwarm-Real": 16
+    }
+   ],
+   "test|0.6|MM": [
+    0.7186641296963507,
+    0.3688888888888889,
+    {
+     "Defects4J-Real": 0,
+     "Bears-Real": 150,
+     "BugSwarm-Real": 16
+    }
+   ],
+   "test|1.01|Cal": [
+    0.7195524382226164,
+    0.9911111111111112,
+    {
+     "Defects4J-Real": 149,
+     "Bears-Real": 150,
+     "BugSwarm-Real": 147
+    }
+   ],
+   "test|1.01|MM": [
+    0.726161086057608,
+    0.9911111111111112,
+    {
+     "Defects4J-Real": 149,
+     "Bears-Real": 150,
+     "BugSwarm-Real": 147
+    }
+   ]
+  },
+  "bugswarm_short": {
+   "n_build_majority_short": 7,
+   "n_build_any_short": 86,
+   "frac_fail_short": 0.1263517359134889,
+   "majority": {
+    "NoLLM": 0.43283949673721034,
+    "Default": 0.3755515586063348,
+    "Calibrated": 0.43108950096205767,
+    "MinMaxOnly": 0.43108950096205767
+   },
+   "conf_majority": [
+    0.528,
+    0.456,
+    0.7,
+    0.5,
+    0.576,
+    0.538,
+    0.5
+   ]
+  },
+  "depth": {
+   "Defects4J-Real": {
+    "median": 20.0,
+    "frac_le2": 0.0
+   },
+   "Bears-Real": {
+    "median": 1.0,
+    "frac_le2": 0.9996668332500417
+   },
+   "BugSwarm-Real": {
+    "median": 10.0,
+    "frac_le2": 0.1263517359134889
+   }
+  }
+ },
+ "gptoss": {
+  "overall": {
+   "NoLLM": 0.7043568303058418,
+   "Default": 0.6805296455498471,
+   "Unpatched_callopenai": 0.5589337281926624,
+   "Default_bothpatched": 0.6902287590094278,
+   "Unpatched_both_nollm_diff018": 0.6931459215383173,
+   "Calibrated": 0.7208956852464442,
+   "MinMaxOnly": 0.7301168947424664
+  },
+  "by_src": {
+   "NoLLM": {
+    "Defects4J-Real": 0.7130163630194924,
+    "Bears-Real": 0.534159321571442,
+    "BugSwarm-Real": 0.8658948063265909
+   },
+   "Default": {
+    "Defects4J-Real": 0.7292704991142684,
+    "Bears-Real": 0.4346254320845344,
+    "BugSwarm-Real": 0.8776930054507383
+   },
+   "Unpatched_callopenai": {
+    "Defects4J-Real": 0.7083239591284726,
+    "Bears-Real": 0.08439073602385157,
+    "BugSwarm-Real": 0.8840864894256633
+   },
+   "Default_bothpatched": {
+    "Defects4J-Real": 0.7095573706271482,
+    "Bears-Real": 0.48653256071410755,
+    "BugSwarm-Real": 0.8745963456870277
+   },
+   "Unpatched_both_nollm_diff018": {
+    "Defects4J-Real": 0.6854924303889873,
+    "Bears-Real": 0.534159321571442,
+    "BugSwarm-Real": 0.8597860126545224
+   },
+   "Calibrated": {
+    "Defects4J-Real": 0.6969081974669151,
+    "Bears-Real": 0.5927111551512997,
+    "BugSwarm-Real": 0.8730677031211175
+   },
+   "MinMaxOnly": {
+    "Defects4J-Real": 0.7352189164571272,
+    "Bears-Real": 0.5833538081299018,
+    "BugSwarm-Real": 0.8717779596403701
+   }
+  },
+  "wil": {
+   "Default_vs_Unpatched": [
+    0.12159591735718456,
+    138,
+    284,
+    28,
+    3.308941585940274e-22
+   ],
+   "Unpatched_vs_NoLLM": [
+    -0.1454231021131793,
+    52,
+    247,
+    151,
+    3.732536661940508e-20
+   ],
+   "Bothpatched_vs_Default": [
+    0.009699113459580811,
+    53,
+    347,
+    50,
+    0.09531772973668494
+   ]
+  },
+  "dist": {
+   "Defects4J-Real": {
+    "cos_mean_all": 0.7935669706389732,
+    "cos_same": 0.9125145802789757,
+    "cos_diff": 0.7131208592387785,
+    "frac_sem_ge_080": 0.9532829127903085,
+    "frac_cos_gt_080": 0.4363831068870892,
+    "mm_same": 0.7784363263232508,
+    "mm_diff": 0.2825438894875632,
+    "gap_raw": 0.09969686052009852,
+    "gap_mm": 0.49589243683568757,
+    "n_pairs": 14941
+   },
+   "Bears-Real": {
+    "cos_mean_all": 0.7787936435630914,
+    "cos_same": 0.7922528726849347,
+    "cos_diff": 0.7204707620076547,
+    "frac_sem_ge_080": 0.998104547228365,
+    "frac_cos_gt_080": 0.3386790056925526,
+    "mm_same": 0.5124791211312192,
+    "mm_diff": 0.3343130923436067,
+    "gap_raw": 0.03589105533864001,
+    "gap_mm": 0.1781660287876125,
+    "n_pairs": 322878
+   },
+   "BugSwarm-Real": {
+    "cos_mean_all": 0.8121320378564781,
+    "cos_same": 0.9100944990554246,
+    "cos_diff": 0.7044278045661073,
+    "frac_sem_ge_080": 0.9687164319663326,
+    "frac_cos_gt_080": 0.5333215615297459,
+    "mm_same": 0.7839171904844312,
+    "mm_diff": 0.286130286993774,
+    "gap_raw": 0.10283334724465876,
+    "gap_mm": 0.4977869034906572,
+    "n_pairs": 67959
+   }
+  },
+  "sweep": {
+   "val|0.0|Cal": [
+    0.7152189324519774,
+    0.0,
+    {
+     "Defects4J-Real": 0,
+     "Bears-Real": 0,
+     "BugSwarm-Real": 0
+    }
+   ],
+   "val|0.0|MM": [
+    0.7152189324519774,
+    0.0,
+    {
+     "Defects4J-Real": 0,
+     "Bears-Real": 0,
+     "BugSwarm-Real": 0
+    }
+   ],
+   "val|0.1|Cal": [
+    0.7152189324519774,
+    0.0,
+    {
+     "Defects4J-Real": 0,
+     "Bears-Real": 0,
+     "BugSwarm-Real": 0
+    }
+   ],
+   "val|0.1|MM": [
+    0.7152189324519774,
+    0.0,
+    {
+     "Defects4J-Real": 0,
+     "Bears-Real": 0,
+     "BugSwarm-Real": 0
+    }
+   ],
+   "val|0.2|Cal": [
+    0.733688670131086,
+    0.13333333333333333,
+    {
+     "Defects4J-Real": 0,
+     "Bears-Real": 2,
+     "BugSwarm-Real": 0
+    }
+   ],
+   "val|0.2|MM": [
+    0.7119389862199734,
+    0.13333333333333333,
+    {
+     "Defects4J-Real": 0,
+     "Bears-Real": 2,
+     "BugSwarm-Real": 0
+    }
+   ],
+   "val|0.3|Cal": [
+    0.7570412774909147,
+    0.3333333333333333,
+    {
+     "Defects4J-Real": 0,
+     "Bears-Real": 5,
+     "BugSwarm-Real": 0
+    }
+   ],
+   "val|0.3|MM": [
+    0.7401463057086346,
+    0.3333333333333333,
+    {
+     "Defects4J-Real": 0,
+     "Bears-Real": 5,
+     "BugSwarm-Real": 0
+    }
+   ],
+   "val|0.4|Cal": [
+    0.7570412774909147,
+    0.3333333333333333,
+    {
+     "Defects4J-Real": 0,
+     "Bears-Real": 5,
+     "BugSwarm-Real": 0
+    }
+   ],
+   "val|0.4|MM": [
+    0.7401463057086346,
+    0.3333333333333333,
+    {
+     "Defects4J-Real": 0,
+     "Bears-Real": 5,
+     "BugSwarm-Real": 0
+    }
+   ],
+   "val|0.5|Cal": [
+    0.7570412774909147,
+    0.3333333333333333,
+    {
+     "Defects4J-Real": 0,
+     "Bears-Real": 5,
+     "BugSwarm-Real": 0
+    }
+   ],
+   "val|0.5|MM": [
+    0.7401463057086346,
+    0.3333333333333333,
+    {
+     "Defects4J-Real": 0,
+     "Bears-Real": 5,
+     "BugSwarm-Real": 0
+    }
+   ],
+   "val|0.6|Cal": [
+    0.7570412774909147,
+    0.4666666666666667,
+    {
+     "Defects4J-Real": 0,
+     "Bears-Real": 5,
+     "BugSwarm-Real": 2
+    }
+   ],
+   "val|0.6|MM": [
+    0.7401463057086346,
+    0.4666666666666667,
+    {
+     "Defects4J-Real": 0,
+     "Bears-Real": 5,
+     "BugSwarm-Real": 2
+    }
+   ],
+   "val|1.01|Cal": [
+    0.7729066621062993,
+    1.0,
+    {
+     "Defects4J-Real": 5,
+     "Bears-Real": 5,
+     "BugSwarm-Real": 5
+    }
+   ],
+   "val|1.01|MM": [
+    0.7560116903240193,
+    1.0,
+    {
+     "Defects4J-Real": 5,
+     "Bears-Real": 5,
+     "BugSwarm-Real": 5
+    }
+   ],
+   "test|0.0|Cal": [
+    0.7043568303058418,
+    0.0,
+    {
+     "Defects4J-Real": 0,
+     "Bears-Real": 0,
+     "BugSwarm-Real": 0
+    }
+   ],
+   "test|0.0|MM": [
+    0.7043568303058418,
+    0.0,
+    {
+     "Defects4J-Real": 0,
+     "Bears-Real": 0,
+     "BugSwarm-Real": 0
+    }
+   ],
+   "test|0.1|Cal": [
+    0.7048207435307063,
+    0.0022222222222222222,
+    {
+     "Defects4J-Real": 0,
+     "Bears-Real": 1,
+     "BugSwarm-Real": 0
+    }
+   ],
+   "test|0.1|MM": [
+    0.7048207435307063,
+    0.0022222222222222222,
+    {
+     "Defects4J-Real": 0,
+     "Bears-Real": 1,
+     "BugSwarm-Real": 0
+    }
+   ],
+   "test|0.2|Cal": [
+    0.7139683681256662,
+    0.12444444444444444,
+    {
+     "Defects4J-Real": 0,
+     "Bears-Real": 56,
+     "BugSwarm-Real": 0
+    }
+   ],
+   "test|0.2|MM": [
+    0.7177726185241393,
+    0.12444444444444444,
+    {
+     "Defects4J-Real": 0,
+     "Bears-Real": 56,
+     "BugSwarm-Real": 0
+    }
+   ],
+   "test|0.3|Cal": [
+    0.7231405350095514,
+    0.27555555555555555,
+    {
+     "Defects4J-Real": 0,
+     "Bears-Real": 124,
+     "BugSwarm-Real": 0
+    }
+   ],
+   "test|0.3|MM": [
+    0.7210407534015387,
+    0.27555555555555555,
+    {
+     "Defects4J-Real": 0,
+     "Bears-Real": 124,
+     "BugSwarm-Real": 0
+    }
+   ],
+   "test|0.4|Cal": [
+    0.7239368604705012,
+    0.32222222222222224,
+    {
+     "Defects4J-Real": 0,
+     "Bears-Real": 145,
+     "BugSwarm-Real": 0
+    }
+   ],
+   "test|0.4|MM": [
+    0.7214911581300133,
+    0.32222222222222224,
+    {
+     "Defects4J-Real": 0,
+     "Bears-Real": 145,
+     "BugSwarm-Real": 0
+    }
+   ],
+   "test|0.5|Cal": [
+    0.7250968269288656,
+    0.34,
+    {
+     "Defects4J-Real": 0,
+     "Bears-Real": 150,
+     "BugSwarm-Real": 3
+    }
+   ],
+   "test|0.5|MM": [
+    0.7220471264915399,
+    0.34,
+    {
+     "Defects4J-Real": 0,
+     "Bears-Real": 150,
+     "BugSwarm-Real": 3
+    }
+   ],
+   "test|0.6|Cal": [
+    0.7251492310555604,
+    0.3688888888888889,
+    {
+     "Defects4J-Real": 0,
+     "Bears-Real": 150,
+     "BugSwarm-Real": 16
+    }
+   ],
+   "test|0.6|MM": [
+    0.7222490191556943,
+    0.3688888888888889,
+    {
+     "Defects4J-Real": 0,
+     "Bears-Real": 150,
+     "BugSwarm-Real": 16
+    }
+   ],
+   "test|1.01|Cal": [
+    0.7208956852464442,
+    0.9911111111111112,
+    {
+     "Defects4J-Real": 149,
+     "Bears-Real": 150,
+     "BugSwarm-Real": 147
+    }
+   ],
+   "test|1.01|MM": [
+    0.7301168947424664,
+    0.9911111111111112,
+    {
+     "Defects4J-Real": 149,
+     "Bears-Real": 150,
+     "BugSwarm-Real": 147
+    }
+   ]
+  },
+  "bugswarm_short": {
+   "n_build_majority_short": 7,
+   "n_build_any_short": 86,
+   "frac_fail_short": 0.1263517359134889,
+   "majority": {
+    "NoLLM": 0.43283949673721034,
+    "Default": 0.48213008054634265,
+    "Calibrated": 0.43283949673721034,
+    "MinMaxOnly": 0.43283949673721034
+   },
+   "conf_majority": [
+    0.528,
+    0.456,
+    0.7,
+    0.5,
+    0.576,
+    0.538,
+    0.5
+   ]
+  },
+  "depth": {
+   "Defects4J-Real": {
+    "median": 20.0,
+    "frac_le2": 0.0
+   },
+   "Bears-Real": {
+    "median": 1.0,
+    "frac_le2": 0.9996668332500417
+   },
+   "BugSwarm-Real": {
+    "median": 10.0,
+    "frac_le2": 0.1263517359134889
+   }
+  }
+ },
+ "deepseek": {
+  "overall": {
+   "NoLLM": 0.7043568303058418,
+   "Default": 0.7146944520144857,
+   "Unpatched_callopenai": 0.5583708199255404,
+   "Default_bothpatched": 0.7232055289251328,
+   "Unpatched_both_nollm_diff018": 0.6931459215383173,
+   "Calibrated": 0.722704481271827,
+   "MinMaxOnly": 0.7503476629000856
+  },
+  "by_src": {
+   "NoLLM": {
+    "Defects4J-Real": 0.7130163630194924,
+    "Bears-Real": 0.534159321571442,
+    "BugSwarm-Real": 0.8658948063265909
+   },
+   "Default": {
+    "Defects4J-Real": 0.7267995225726938,
+    "Bears-Real": 0.5388468257587951,
+    "BugSwarm-Real": 0.8784370077119682
+   },
+   "Unpatched_callopenai": {
+    "Defects4J-Real": 0.7099567328750955,
+    "Bears-Real": 0.0807865717048101,
+    "BugSwarm-Real": 0.8843691551967156
+   },
+   "Default_bothpatched": {
+    "Defects4J-Real": 0.7048115582911849,
+    "Bears-Real": 0.5902947414991544,
+    "BugSwarm-Real": 0.8745102869850592
+   },
+   "Unpatched_both_nollm_diff018": {
+    "Defects4J-Real": 0.6854924303889873,
+    "Bears-Real": 0.534159321571442,
+    "BugSwarm-Real": 0.8597860126545224
+   },
+   "Calibrated": {
+    "Defects4J-Real": 0.7048030668208424,
+    "Bears-Real": 0.584753339084245,
+    "BugSwarm-Real": 0.8785570379103933
+   },
+   "MinMaxOnly": {
+    "Defects4J-Real": 0.7278626452279369,
+    "Bears-Real": 0.6479415674728911,
+    "BugSwarm-Real": 0.8752387759994287
+   }
+  },
+  "wil": {
+   "Default_vs_Unpatched": [
+    0.15632363208894529,
+    154,
+    275,
+    21,
+    9.513879327635764e-26
+   ],
+   "Unpatched_vs_NoLLM": [
+    -0.1459860103803014,
+    50,
+    246,
+    154,
+    2.2293014315460332e-20
+   ],
+   "Bothpatched_vs_Default": [
+    0.008511076910647142,
+    57,
+    354,
+    39,
+    0.02269879265744492
+   ]
+  },
+  "dist": {
+   "Defects4J-Real": {
+    "cos_mean_all": 0.8049031638906037,
+    "cos_same": 0.8973598912031981,
+    "cos_diff": 0.7423732466640449,
+    "frac_sem_ge_080": 0.9856100662606251,
+    "frac_cos_gt_080": 0.47767887022287664,
+    "mm_same": 0.7126379677957583,
+    "mm_diff": 0.3209611997717272,
+    "gap_raw": 0.07749332226957661,
+    "gap_mm": 0.39167676802403106,
+    "n_pairs": 14941
+   },
+   "Bears-Real": {
+    "cos_mean_all": 0.7818537846188512,
+    "cos_same": 0.792418877634083,
+    "cos_diff": 0.7360720639146906,
+    "frac_sem_ge_080": 0.9921363487137557,
+    "frac_cos_gt_080": 0.3628522228210036,
+    "mm_same": 0.5170662691970297,
+    "mm_diff": 0.3770029997874235,
+    "gap_raw": 0.02817340685969616,
+    "gap_mm": 0.14006326940960617,
+    "n_pairs": 322878
+   },
+   "BugSwarm-Real": {
+    "cos_mean_all": 0.8011109526123805,
+    "cos_same": 0.8979426693670459,
+    "cos_diff": 0.6946499094371631,
+    "frac_sem_ge_080": 0.9683927073676776,
+    "frac_cos_gt_080": 0.46798805161935875,
+    "mm_same": 0.7721258747205522,
+    "mm_diff": 0.2959791767774216,
+    "gap_raw": 0.10164637996494152,
+    "gap_mm": 0.4761466979431306,
+    "n_pairs": 67959
+   }
+  },
+  "sweep": {
+   "val|0.0|Cal": [
+    0.7152189324519774,
+    0.0,
+    {
+     "Defects4J-Real": 0,
+     "Bears-Real": 0,
+     "BugSwarm-Real": 0
+    }
+   ],
+   "val|0.0|MM": [
+    0.7152189324519774,
+    0.0,
+    {
+     "Defects4J-Real": 0,
+     "Bears-Real": 0,
+     "BugSwarm-Real": 0
+    }
+   ],
+   "val|0.1|Cal": [
+    0.7152189324519774,
+    0.0,
+    {
+     "Defects4J-Real": 0,
+     "Bears-Real": 0,
+     "BugSwarm-Real": 0
+    }
+   ],
+   "val|0.1|MM": [
+    0.7152189324519774,
+    0.0,
+    {
+     "Defects4J-Real": 0,
+     "Bears-Real": 0,
+     "BugSwarm-Real": 0
+    }
+   ],
+   "val|0.2|Cal": [
+    0.7256486453574804,
+    0.13333333333333333,
+    {
+     "Defects4J-Real": 0,
+     "Bears-Real": 2,
+     "BugSwarm-Real": 0
+    }
+   ],
+   "val|0.2|MM": [
+    0.7724664914123499,
+    0.13333333333333333,
+    {
+     "Defects4J-Real": 0,
+     "Bears-Real": 2,
+     "BugSwarm-Real": 0
+    }
+   ],
+   "val|0.3|Cal": [
+    0.7317205147287159,
+    0.3333333333333333,
+    {
+     "Defects4J-Real": 0,
+     "Bears-Real": 5,
+     "BugSwarm-Real": 0
+    }
+   ],
+   "val|0.3|MM": [
+    0.7785383607835854,
+    0.3333333333333333,
+    {
+     "Defects4J-Real": 0,
+     "Bears-Real": 5,
+     "BugSwarm-Real": 0
+    }
+   ],
+   "val|0.4|Cal": [
+    0.7317205147287159,
+    0.3333333333333333,
+    {
+     "Defects4J-Real": 0,
+     "Bears-Real": 5,
+     "BugSwarm-Real": 0
+    }
+   ],
+   "val|0.4|MM": [
+    0.7785383607835854,
+    0.3333333333333333,
+    {
+     "Defects4J-Real": 0,
+     "Bears-Real": 5,
+     "BugSwarm-Real": 0
+    }
+   ],
+   "val|0.5|Cal": [
+    0.7317205147287159,
+    0.3333333333333333,
+    {
+     "Defects4J-Real": 0,
+     "Bears-Real": 5,
+     "BugSwarm-Real": 0
+    }
+   ],
+   "val|0.5|MM": [
+    0.7785383607835854,
+    0.3333333333333333,
+    {
+     "Defects4J-Real": 0,
+     "Bears-Real": 5,
+     "BugSwarm-Real": 0
+    }
+   ],
+   "val|0.6|Cal": [
+    0.7317205147287159,
+    0.4666666666666667,
+    {
+     "Defects4J-Real": 0,
+     "Bears-Real": 5,
+     "BugSwarm-Real": 2
+    }
+   ],
+   "val|0.6|MM": [
+    0.7785383607835854,
+    0.4666666666666667,
+    {
+     "Defects4J-Real": 0,
+     "Bears-Real": 5,
+     "BugSwarm-Real": 2
+    }
+   ],
+   "val|1.01|Cal": [
+    0.7415419433001447,
+    1.0,
+    {
+     "Defects4J-Real": 5,
+     "Bears-Real": 5,
+     "BugSwarm-Real": 5
+    }
+   ],
+   "val|1.01|MM": [
+    0.7883597893550142,
+    1.0,
+    {
+     "Defects4J-Real": 5,
+     "Bears-Real": 5,
+     "BugSwarm-Real": 5
+    }
+   ],
+   "test|0.0|Cal": [
+    0.7043568303058418,
+    0.0,
+    {
+     "Defects4J-Real": 0,
+     "Bears-Real": 0,
+     "BugSwarm-Real": 0
+    }
+   ],
+   "test|0.0|MM": [
+    0.7043568303058418,
+    0.0,
+    {
+     "Defects4J-Real": 0,
+     "Bears-Real": 0,
+     "BugSwarm-Real": 0
+    }
+   ],
+   "test|0.1|Cal": [
+    0.7043568303058418,
+    0.0022222222222222222,
+    {
+     "Defects4J-Real": 0,
+     "Bears-Real": 1,
+     "BugSwarm-Real": 0
+    }
+   ],
+   "test|0.1|MM": [
+    0.7048207435307063,
+    0.0022222222222222222,
+    {
+     "Defects4J-Real": 0,
+     "Bears-Real": 1,
+     "BugSwarm-Real": 0
+    }
+   ],
+   "test|0.2|Cal": [
+    0.7117497457091323,
+    0.12444444444444444,
+    {
+     "Defects4J-Real": 0,
+     "Bears-Real": 56,
+     "BugSwarm-Real": 0
+    }
+   ],
+   "test|0.2|MM": [
+    0.7288117509745641,
+    0.12444444444444444,
+    {
+     "Defects4J-Real": 0,
+     "Bears-Real": 56,
+     "BugSwarm-Real": 0
+    }
+   ],
+   "test|0.3|Cal": [
+    0.7203902023447485,
+    0.27555555555555555,
+    {
+     "Defects4J-Real": 0,
+     "Bears-Real": 124,
+     "BugSwarm-Real": 0
+    }
+   ],
+   "test|0.3|MM": [
+    0.7420191512402544,
+    0.27555555555555555,
+    {
+     "Defects4J-Real": 0,
+     "Bears-Real": 124,
+     "BugSwarm-Real": 0
+    }
+   ],
+   "test|0.4|Cal": [
+    0.7212173250664422,
+    0.32222222222222224,
+    {
+     "Defects4J-Real": 0,
+     "Bears-Real": 145,
+     "BugSwarm-Real": 0
+    }
+   ],
+   "test|0.4|MM": [
+    0.7416450845984488,
+    0.32222222222222224,
+    {
+     "Defects4J-Real": 0,
+     "Bears-Real": 145,
+     "BugSwarm-Real": 0
+    }
+   ],
+   "test|0.5|Cal": [
+    0.7224442215731807,
+    0.34,
+    {
+     "Defects4J-Real": 0,
+     "Bears-Real": 150,
+     "BugSwarm-Real": 3
+    }
+   ],
+   "test|0.5|MM": [
+    0.7439099278776894,
+    0.34,
+    {
+     "Defects4J-Real": 0,
+     "Bears-Real": 150,
+     "BugSwarm-Real": 3
+    }
+   ],
+   "test|0.6|Cal": [
+    0.7224169994166783,
+    0.3688888888888889,
+    {
+     "Defects4J-Real": 0,
+     "Bears-Real": 150,
+     "BugSwarm-Real": 16
+    }
+   ],
+   "test|0.6|MM": [
+    0.7439861942484057,
+    0.3688888888888889,
+    {
+     "Defects4J-Real": 0,
+     "Bears-Real": 150,
+     "BugSwarm-Real": 16
+    }
+   ],
+   "test|1.01|Cal": [
+    0.722704481271827,
+    0.9911111111111112,
+    {
+     "Defects4J-Real": 149,
+     "Bears-Real": 150,
+     "BugSwarm-Real": 147
+    }
+   ],
+   "test|1.01|MM": [
+    0.7503476629000856,
+    0.9911111111111112,
+    {
+     "Defects4J-Real": 149,
+     "Bears-Real": 150,
+     "BugSwarm-Real": 147
+    }
+   ]
+  },
+  "bugswarm_short": {
+   "n_build_majority_short": 7,
+   "n_build_any_short": 86,
+   "frac_fail_short": 0.1263517359134889,
+   "majority": {
+    "NoLLM": 0.43283949673721034,
+    "Default": 0.3789463192623968,
+    "Calibrated": 0.43108950096205767,
+    "MinMaxOnly": 0.44396345326541475
+   },
+   "conf_majority": [
+    0.528,
+    0.456,
+    0.7,
+    0.5,
+    0.576,
+    0.538,
+    0.5
+   ]
+  },
+  "depth": {
+   "Defects4J-Real": {
+    "median": 20.0,
+    "frac_le2": 0.0
+   },
+   "Bears-Real": {
+    "median": 1.0,
+    "frac_le2": 0.9996668332500417
+   },
+   "BugSwarm-Real": {
+    "median": 10.0,
+    "frac_le2": 0.1263517359134889
+   }
+  }
+ },
+ "qwen3coder": {
+  "overall": {
+   "NoLLM": 0.7043568303058418,
+   "Default": 0.6905763461990116,
+   "Unpatched_callopenai": 0.5583586357796151,
+   "Default_bothpatched": 0.7063785892986009,
+   "Unpatched_both_nollm_diff018": 0.6931459215383173,
+   "Calibrated": 0.7198015220374747,
+   "MinMaxOnly": 0.7335367655986473
+  },
+  "by_src": {
+   "NoLLM": {
+    "Defects4J-Real": 0.7130163630194924,
+    "Bears-Real": 0.534159321571442,
+    "BugSwarm-Real": 0.8658948063265909
+   },
+   "Default": {
+    "Defects4J-Real": 0.7205227182173056,
+    "Bears-Real": 0.47402245579240704,
+    "BugSwarm-Real": 0.8771838645873218
+   },
+   "Unpatched_callopenai": {
+    "Defects4J-Real": 0.7125360894350423,
+    "Bears-Real": 0.07880100042447057,
+    "BugSwarm-Real": 0.8837388174793323
+   },
+   "Default_bothpatched": {
+    "Defects4J-Real": 0.6949438640477272,
+    "Bears-Real": 0.5505899776271374,
+    "BugSwarm-Real": 0.8736019262209379
+   },
+   "Unpatched_both_nollm_diff018": {
+    "Defects4J-Real": 0.6854924303889873,
+    "Bears-Real": 0.534159321571442,
+    "BugSwarm-Real": 0.8597860126545224
+   },
+   "Calibrated": {
+    "Defects4J-Real": 0.7017397807514087,
+    "Bears-Real": 0.579447456363945,
+    "BugSwarm-Real": 0.8782173289970702
+   },
+   "MinMaxOnly": {
+    "Defects4J-Real": 0.72680069178799,
+    "Bears-Real": 0.5998650326632177,
+    "BugSwarm-Real": 0.8739445723447341
+   }
+  },
+  "wil": {
+   "Default_vs_Unpatched": [
+    0.1322177104193965,
+    133,
+    289,
+    28,
+    5.696004271238041e-21
+   ],
+   "Unpatched_vs_NoLLM": [
+    -0.14599819452622675,
+    52,
+    247,
+    151,
+    4.055972181844704e-20
+   ],
+   "Bothpatched_vs_Default": [
+    0.015802243099589247,
+    69,
+    333,
+    48,
+    0.0033831181501310626
+   ]
+  },
+  "dist": {
+   "Defects4J-Real": {
+    "cos_mean_all": 0.8204625095598876,
+    "cos_same": 0.9191336058371892,
+    "cos_diff": 0.7537297183156856,
+    "frac_sem_ge_080": 0.9968542935546483,
+    "frac_cos_gt_080": 0.49367512214711196,
+    "mm_same": 0.7584619794236988,
+    "mm_diff": 0.26371276050444054,
+    "gap_raw": 0.08270194376075168,
+    "gap_mm": 0.4947492189192582,
+    "n_pairs": 14941
+   },
+   "Bears-Real": {
+    "cos_mean_all": 0.8007212008400519,
+    "cos_same": 0.8107113102186201,
+    "cos_diff": 0.7574310568996022,
+    "frac_sem_ge_080": 1.0,
+    "frac_cos_gt_080": 0.4113256400250249,
+    "mm_same": 0.48724148674333756,
+    "mm_diff": 0.32319620942233607,
+    "gap_raw": 0.026640126659508878,
+    "gap_mm": 0.1640452773210015,
+    "n_pairs": 322878
+   },
+   "BugSwarm-Real": {
+    "cos_mean_all": 0.817684203979643,
+    "cos_same": 0.9111770930349578,
+    "cos_diff": 0.7148940146503384,
+    "frac_sem_ge_080": 0.9621536514663253,
+    "frac_cos_gt_080": 0.5620741917921099,
+    "mm_same": 0.7786035708686855,
+    "mm_diff": 0.2915053790063911,
+    "gap_raw": 0.09814153919230961,
+    "gap_mm": 0.48709819186229436,
+    "n_pairs": 67959
+   }
+  },
+  "sweep": {
+   "val|0.0|Cal": [
+    0.7152189324519774,
+    0.0,
+    {
+     "Defects4J-Real": 0,
+     "Bears-Real": 0,
+     "BugSwarm-Real": 0
+    }
+   ],
+   "val|0.0|MM": [
+    0.7152189324519774,
+    0.0,
+    {
+     "Defects4J-Real": 0,
+     "Bears-Real": 0,
+     "BugSwarm-Real": 0
+    }
+   ],
+   "val|0.1|Cal": [
+    0.7152189324519774,
+    0.0,
+    {
+     "Defects4J-Real": 0,
+     "Bears-Real": 0,
+     "BugSwarm-Real": 0
+    }
+   ],
+   "val|0.1|MM": [
+    0.7152189324519774,
+    0.0,
+    {
+     "Defects4J-Real": 0,
+     "Bears-Real": 0,
+     "BugSwarm-Real": 0
+    }
+   ],
+   "val|0.2|Cal": [
+    0.7380971913109394,
+    0.13333333333333333,
+    {
+     "Defects4J-Real": 0,
+     "Bears-Real": 2,
+     "BugSwarm-Real": 0
+    }
+   ],
+   "val|0.2|MM": [
+    0.7540113876626279,
+    0.13333333333333333,
+    {
+     "Defects4J-Real": 0,
+     "Bears-Real": 2,
+     "BugSwarm-Real": 0
+    }
+   ],
+   "val|0.3|Cal": [
+    0.7380971913109394,
+    0.3333333333333333,
+    {
+     "Defects4J-Real": 0,
+     "Bears-Real": 5,
+     "BugSwarm-Real": 0
+    }
+   ],
+   "val|0.3|MM": [
+    0.7651455857790971,
+    0.3333333333333333,
+    {
+     "Defects4J-Real": 0,
+     "Bears-Real": 5,
+     "BugSwarm-Real": 0
+    }
+   ],
+   "val|0.4|Cal": [
+    0.7380971913109394,
+    0.3333333333333333,
+    {
+     "Defects4J-Real": 0,
+     "Bears-Real": 5,
+     "BugSwarm-Real": 0
+    }
+   ],
+   "val|0.4|MM": [
+    0.7651455857790971,
+    0.3333333333333333,
+    {
+     "Defects4J-Real": 0,
+     "Bears-Real": 5,
+     "BugSwarm-Real": 0
+    }
+   ],
+   "val|0.5|Cal": [
+    0.7380971913109394,
+    0.3333333333333333,
+    {
+     "Defects4J-Real": 0,
+     "Bears-Real": 5,
+     "BugSwarm-Real": 0
+    }
+   ],
+   "val|0.5|MM": [
+    0.7651455857790971,
+    0.3333333333333333,
+    {
+     "Defects4J-Real": 0,
+     "Bears-Real": 5,
+     "BugSwarm-Real": 0
+    }
+   ],
+   "val|0.6|Cal": [
+    0.7380971913109394,
+    0.4666666666666667,
+    {
+     "Defects4J-Real": 0,
+     "Bears-Real": 5,
+     "BugSwarm-Real": 2
+    }
+   ],
+   "val|0.6|MM": [
+    0.7651455857790971,
+    0.4666666666666667,
+    {
+     "Defects4J-Real": 0,
+     "Bears-Real": 5,
+     "BugSwarm-Real": 2
+    }
+   ],
+   "val|1.01|Cal": [
+    0.7539625759263241,
+    1.0,
+    {
+     "Defects4J-Real": 5,
+     "Bears-Real": 5,
+     "BugSwarm-Real": 5
+    }
+   ],
+   "val|1.01|MM": [
+    0.7810109703944818,
+    1.0,
+    {
+     "Defects4J-Real": 5,
+     "Bears-Real": 5,
+     "BugSwarm-Real": 5
+    }
+   ],
+   "test|0.0|Cal": [
+    0.7043568303058418,
+    0.0,
+    {
+     "Defects4J-Real": 0,
+     "Bears-Real": 0,
+     "BugSwarm-Real": 0
+    }
+   ],
+   "test|0.0|MM": [
+    0.7043568303058418,
+    0.0,
+    {
+     "Defects4J-Real": 0,
+     "Bears-Real": 0,
+     "BugSwarm-Real": 0
+    }
+   ],
+   "test|0.1|Cal": [
+    0.7048207435307063,
+    0.0022222222222222222,
+    {
+     "Defects4J-Real": 0,
+     "Bears-Real": 1,
+     "BugSwarm-Real": 0
+    }
+   ],
+   "test|0.1|MM": [
+    0.7048207435307063,
+    0.0022222222222222222,
+    {
+     "Defects4J-Real": 0,
+     "Bears-Real": 1,
+     "BugSwarm-Real": 0
+    }
+   ],
+   "test|0.2|Cal": [
+    0.7115532401550784,
+    0.12444444444444444,
+    {
+     "Defects4J-Real": 0,
+     "Bears-Real": 56,
+     "BugSwarm-Real": 0
+    }
+   ],
+   "test|0.2|MM": [
+    0.7172182989548339,
+    0.12444444444444444,
+    {
+     "Defects4J-Real": 0,
+     "Bears-Real": 56,
+     "BugSwarm-Real": 0
+    }
+   ],
+   "test|0.3|Cal": [
+    0.7198668087989429,
+    0.27555555555555555,
+    {
+     "Defects4J-Real": 0,
+     "Bears-Real": 124,
+     "BugSwarm-Real": 0
+    }
+   ],
+   "test|0.3|MM": [
+    0.7284763931954913,
+    0.27555555555555555,
+    {
+     "Defects4J-Real": 0,
+     "Bears-Real": 124,
+     "BugSwarm-Real": 0
+    }
+   ],
+   "test|0.4|Cal": [
+    0.7201458269859535,
+    0.32222222222222224,
+    {
+     "Defects4J-Real": 0,
+     "Bears-Real": 145,
+     "BugSwarm-Real": 0
+    }
+   ],
+   "test|0.4|MM": [
+    0.7276914612683337,
+    0.32222222222222224,
+    {
+     "Defects4J-Real": 0,
+     "Bears-Real": 145,
+     "BugSwarm-Real": 0
+    }
+   ],
+   "test|0.5|Cal": [
+    0.7207450092362209,
+    0.34,
+    {
+     "Defects4J-Real": 0,
+     "Bears-Real": 150,
+     "BugSwarm-Real": 3
+    }
+   ],
+   "test|0.5|MM": [
+    0.727884416274465,
+    0.34,
+    {
+     "Defects4J-Real": 0,
+     "Bears-Real": 150,
+     "BugSwarm-Real": 3
+    }
+   ],
+   "test|0.6|Cal": [
+    0.7207701912064133,
+    0.3688888888888889,
+    {
+     "Defects4J-Real": 0,
+     "Bears-Real": 150,
+     "BugSwarm-Real": 16
+    }
+   ],
+   "test|0.6|MM": [
+    0.7279606826451812,
+    0.3688888888888889,
+    {
+     "Defects4J-Real": 0,
+     "Bears-Real": 150,
+     "BugSwarm-Real": 16
+    }
+   ],
+   "test|1.01|Cal": [
+    0.7198015220374747,
+    0.9911111111111112,
+    {
+     "Defects4J-Real": 149,
+     "Bears-Real": 150,
+     "BugSwarm-Real": 147
+    }
+   ],
+   "test|1.01|MM": [
+    0.7335367655986473,
+    0.9911111111111112,
+    {
+     "Defects4J-Real": 149,
+     "Bears-Real": 150,
+     "BugSwarm-Real": 147
+    }
+   ]
+  },
+  "bugswarm_short": {
+   "n_build_majority_short": 7,
+   "n_build_any_short": 86,
+   "frac_fail_short": 0.1263517359134889,
+   "majority": {
+    "NoLLM": 0.43283949673721034,
+    "Default": 0.3755515586063348,
+    "Calibrated": 0.43108950096205767,
+    "MinMaxOnly": 0.44396345326541475
+   },
+   "conf_majority": [
+    0.528,
+    0.456,
+    0.7,
+    0.5,
+    0.576,
+    0.538,
+    0.5
+   ]
+  },
+  "depth": {
+   "Defects4J-Real": {
+    "median": 20.0,
+    "frac_le2": 0.0
+   },
+   "Bears-Real": {
+    "median": 1.0,
+    "frac_le2": 0.9996668332500417
+   },
+   "BugSwarm-Real": {
+    "median": 10.0,
+    "frac_le2": 0.1263517359134889
+   }
+  }
+ }
+}

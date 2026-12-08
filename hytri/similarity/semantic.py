@@ -27,6 +27,7 @@ class SemanticSimilarity:
         self,
         openai_client: OpenAIClient | None = None,
         cache_normalizations: bool = True,
+        calibration_mode: str = "none",
     ):
         """Initialize the semantic similarity computer.
 
@@ -36,6 +37,9 @@ class SemanticSimilarity:
         """
         self.client = openai_client or OpenAIClient()
         self.cache_normalizations = cache_normalizations
+        # Nhóm 6KH: "none" giữ nguyên hành vi gốc (cos + 1) / 2; "minmax" chuẩn hóa
+        # Min-Max theo từng build để giảm anisotropy của embedding mã nguồn mở.
+        self.calibration_mode = calibration_mode
         self._normalization_cache: dict[str, NormalizedFailure] = {}
         self._embedding_cache: dict[str, list[float]] = {}
 
@@ -115,7 +119,16 @@ class SemanticSimilarity:
         sim_matrix = np.dot(normalized_embeddings, normalized_embeddings.T)
 
         # Ensure values are in [0, 1] (cosine can be negative)
-        sim_matrix = (sim_matrix + 1) / 2
+        if self.calibration_mode == "minmax" and n > 1:
+            off_diag = ~np.eye(n, dtype=bool)
+            lo = float(np.min(sim_matrix[off_diag]))
+            hi = float(np.max(sim_matrix[off_diag]))
+            if hi - lo > 1e-6:
+                sim_matrix = np.clip((sim_matrix - lo) / (hi - lo), 0.0, 1.0)
+            else:
+                sim_matrix = np.clip(sim_matrix, 0.0, 1.0)
+        else:
+            sim_matrix = (sim_matrix + 1) / 2
 
         # Ensure diagonal is 1
         np.fill_diagonal(sim_matrix, 1.0)

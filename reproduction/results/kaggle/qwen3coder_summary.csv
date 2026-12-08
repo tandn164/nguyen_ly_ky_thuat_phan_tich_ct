@@ -1,0 +1,12 @@
+model,method,n_builds,ari,nmi,bcubed_f1,d4j_ari,bears_ari,bugswarm_ari,median_latency_sec,mean_latency_sec
+-,BuildSheriff,450,0.6174,0.778,0.8319,0.5591,0.4979,0.7953,0.004,0.013
+-,ReBucket,450,0.3978,0.6557,0.6944,0.329,0.0004,0.864,0.006,0.016
+-,PWOverlap,450,0.393,0.6816,0.6931,0.4226,0.0004,0.7559,0.003,0.004
+-,TraceSim,450,0.4119,0.7168,0.6799,0.4941,0.0004,0.7411,0.004,0.01
+qwen3coder,HyTri-NoLLM,450,0.7044,0.8213,0.8432,0.713,0.5342,0.8659,0.017,0.071
+qwen3coder,HyTri+LLM (Default),450,0.6906,0.7915,0.8729,0.7205,0.474,0.8772,12.652,20.596
+qwen3coder,HyTri+LLM (Calibrated),450,0.7198,0.8365,0.8659,0.7017,0.5794,0.8782,12.652,20.596
+qwen3coder,HyTri-Selective (Proposed),450,0.7122,0.8316,0.8604,0.6903,0.5834,0.8628,0.043,10.126
+qwen3coder,Ablation: Only S_semantic,450,0.5937,0.6901,0.817,0.721,0.1863,0.8737,12.652,20.596
+qwen3coder,Ablation: Only S_hyp,450,0.7053,0.8284,0.8633,0.717,0.5295,0.8694,12.652,20.596
+qwen3coder,Ablation: Default + Min-Max only,450,0.7335,0.8431,0.8741,0.7268,0.5999,0.8739,12.652,20.596

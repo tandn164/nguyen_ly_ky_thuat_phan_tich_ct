@@ -1,0 +1,8 @@
+model,a,b,n,delta_ari,wins,ties,losses,p_value
+qwen3coder,HyTri+LLM (Calibrated),HyTri+LLM (Default),450,0.0292,111,264,75,0.000275
+qwen3coder,HyTri-Selective (Proposed),HyTri+LLM (Default),450,0.0216,105,255,90,0.010243
+qwen3coder,HyTri-Selective (Proposed),BuildSheriff,450,0.0948,225,89,136,0.0
+qwen3coder,HyTri-Selective (Proposed),HyTri-NoLLM,450,0.0078,76,339,35,0.000249
+qwen3coder,HyTri+LLM (Calibrated),BuildSheriff,450,0.1024,229,88,133,0.0
+qwen3coder,HyTri-NoLLM,BuildSheriff,450,0.0869,213,92,145,1e-06
+qwen3coder,HyTri+LLM (Calibrated),HyTri-NoLLM,450,0.0154,94,328,28,1e-06

@@ -1,0 +1,8 @@
+model,a,b,n,delta_ari,wins,ties,losses,p_value
+deepseek,HyTri+LLM (Calibrated),HyTri+LLM (Default),450,0.008,87,278,85,0.173572
+deepseek,HyTri-Selective (Proposed),HyTri+LLM (Default),450,-0.002,83,261,106,0.725408
+deepseek,HyTri-Selective (Proposed),BuildSheriff,450,0.0953,227,91,132,0.0
+deepseek,HyTri-Selective (Proposed),HyTri-NoLLM,450,0.0083,76,344,30,6.4e-05
+deepseek,HyTri+LLM (Calibrated),BuildSheriff,450,0.1053,232,95,123,0.0
+deepseek,HyTri-NoLLM,BuildSheriff,450,0.0869,213,92,145,1e-06
+deepseek,HyTri+LLM (Calibrated),HyTri-NoLLM,450,0.0183,95,330,25,0.0

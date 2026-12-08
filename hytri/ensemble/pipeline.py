@@ -47,12 +47,15 @@ class EnsembleConfig:
     
     # Signal weights (base weights before confidence adjustment)
     signal_weights: dict[str, float] = field(default_factory=lambda: {
-        'pdm': 0.25,       # Increased: reliable when stack traces are good
-        'overlap': 0.25,   # Direct file overlap
-        'semantic': 0.15,  # Reduced: can over-merge
-        'message': 0.15,   # Good for assertions
-        'hypothesis': 0.10,# Reduced: can find false connections
-        'test_name': 0.10, # Test name similarity
+        # Nhóm 6KH: bản gốc thiếu khóa 'diff_line' nên aggregator lấy mặc định 0.1.
+        # Dùng đúng bảy trọng số cơ sở công bố trong bài HyTri (ASE 2026).
+        'pdm': 0.20,        # Reliable when stack traces are good
+        'overlap': 0.20,    # Direct file overlap
+        'diff_line': 0.18,  # Stack frames hitting changed diff lines
+        'message': 0.12,    # Good for assertions
+        'test_name': 0.08,  # Test name similarity
+        'semantic': 0.12,   # Can over-merge
+        'hypothesis': 0.10, # Can find false connections
     })
     
     # Threshold config

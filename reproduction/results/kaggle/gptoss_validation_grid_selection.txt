@@ -1,0 +1,1 @@
+Grid (24 cfgs) on 15 validation builds with this cache selects: sem_cal=minmax, weights=static_balanced, lambda=0.1, dt_message=0.73 (val ARI 0.773)

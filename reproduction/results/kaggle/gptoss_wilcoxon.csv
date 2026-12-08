@@ -1,0 +1,8 @@
+model,a,b,n,delta_ari,wins,ties,losses,p_value
+gptoss,HyTri+LLM (Calibrated),HyTri+LLM (Default),450,0.0404,110,254,86,0.000128
+gptoss,HyTri-Selective (Proposed),HyTri+LLM (Default),450,0.0349,105,249,96,0.002494
+gptoss,HyTri-Selective (Proposed),BuildSheriff,450,0.098,230,84,136,0.0
+gptoss,HyTri-Selective (Proposed),HyTri-NoLLM,450,0.0111,91,320,39,2.6e-05
+gptoss,HyTri+LLM (Calibrated),BuildSheriff,450,0.1035,230,88,132,0.0
+gptoss,HyTri-NoLLM,BuildSheriff,450,0.0869,213,92,145,1e-06
+gptoss,HyTri+LLM (Calibrated),HyTri-NoLLM,450,0.0165,108,305,37,1e-06

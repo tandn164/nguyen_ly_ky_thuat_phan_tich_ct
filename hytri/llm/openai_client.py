@@ -78,6 +78,33 @@ Ground your explanation ONLY in the evidence provided. Do not speculate about ca
         else:
             self.client = None
 
+    def _call_openai(
+        self,
+        prompt: str,
+        system_prompt: str | None = None,
+        temperature: float = 0.1,
+        max_tokens: int = 1000,
+    ) -> str:
+        """Chat call used by HypothesisGenerator and ChangeAwareClusterer.
+
+        Nhóm 6KH: bản gốc gọi hàm này nhưng không định nghĩa nó, nên mọi lời gọi
+        ném AttributeError và bị except bắt, làm nhánh hypothesis lặng lẽ rơi về
+        luật so trùng tên file và không bao giờ dùng LLM.
+        """
+        if self.client is None:
+            raise RuntimeError("OpenAI client is not initialized (missing API key)")
+        messages = []
+        if system_prompt:
+            messages.append({"role": "system", "content": system_prompt})
+        messages.append({"role": "user", "content": prompt})
+        response = self.client.chat.completions.create(
+            model=self.chat_model,
+            messages=messages,
+            temperature=temperature,
+            max_tokens=max_tokens,
+        )
+        return (response.choices[0].message.content or "").strip()
+
     def is_available(self) -> bool:
         """Check if the client is properly configured."""
         return self.client is not None and bool(self.api_key)

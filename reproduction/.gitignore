@@ -1,0 +1,4 @@
+data/
+cache/
+external/
+__pycache__/
