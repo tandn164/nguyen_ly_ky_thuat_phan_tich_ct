@@ -1,0 +1,296 @@
+\documentclass[conference]{IEEEtran}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{multirow}
+\usepackage{amsmath}
+\usepackage{xcolor}
+\usepackage{url}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,shapes.misc}
+\usepackage[hidelinks]{hyperref}
+\newcommand{\Ssem}{S_{\mathit{sem}}}
+\newcommand{\Shyp}{S_{\mathit{hyp}}}
+\newcommand{\todo}[1]{\textcolor{red}{[#1]}}
+
+\begin{document}
+
+\title{How Much of LLM-Guided CI Failure Triage Survives Local Models?\\An Audit and Replacement Study of HyTri}
+
+\author{
+\IEEEauthorblockN{Dang Nhat Minh, Nguyen Huu Dat, Chu Thanh Lam, Vu Duong Minh,\\Ta Cong Minh, Nguyen Duc Tan, Dinh Thanh Tung, Truong Quoc Viet}
+\IEEEauthorblockA{School of Information and Communication Technology\\
+Hanoi University of Science and Technology, Hanoi, Vietnam}
+}
+
+\maketitle
+
+\begin{abstract}
+HyTri triages multi-fault continuous integration (CI) builds by fusing static and dynamic evidence with two LLM-derived signals computed with GPT-4o. Commercial LLMs add cost and require sending source code to a third party, and the HyTri authors name open-weight models as future work. We study what remains of HyTri's LLM benefit when GPT-4o is replaced by four locally run open-weight models (Qwen2.5-Coder-7B, gpt-oss-20b, DeepSeek-Coder-V2-Lite, Qwen3-Coder-30B-A3B) on the same 450 test builds of MFCI-Bench. First, an audit of the released artifact finds two silent defects; one of them prevents the hypothesis signal from ever calling the LLM, and leaving it unpatched lowers ARI from 0.70 to 0.56. Second, HyTri's non-LLM signals alone beat BuildSheriff by +0.087 ARI, and local LLMs in the default configuration add nothing significant over this non-LLM branch. Third, the degradation stems from the scale of the embedding similarity, which compresses 94--100\% of failure pairs above 0.80; an unsupervised per-build Min-Max normalization recovers performance, yet calibrated local LLMs add only +0.015 to +0.018 ARI over the non-LLM branch. Fourth, a gate that calls the LLM only when stack-trace confidence is low invokes it on 27.6\% of builds and halves mean latency at equal quality, but on this benchmark it coincides with a dataset-name gate. We release patches, cached outputs of all four models and scripts that reproduce every table on a CPU.
+\end{abstract}
+
+\begin{IEEEkeywords}
+test failure triage, continuous integration, multi-fault, large language models, open-weight models, artifact audit, embedding calibration, selective invocation
+\end{IEEEkeywords}
+
+\section{Introduction}
+A failing CI build often reports many failing tests that stem from a few underlying faults. Grouping failures by root cause, \emph{test failure triage}, lets developers fix one fault per group instead of inspecting every failure~\cite{zhang2022buildsheriff}. Stack-trace similarity~\cite{dang2012rebucket,vasiliev2020tracesim} and change-aware heuristics~\cite{zhang2022buildsheriff} work well when traces are informative but struggle on builds with truncated traces and several simultaneous faults.
+
+HyTri~\cite{broide2026hytri} addresses this with seven pairwise signals: four from program evidence (stack frames, file overlap with the change, diff-line hits, messages and test names) and two from an LLM (an embedding-based semantic signal $\Ssem$ and an LLM-generated root-cause hypothesis $\Shyp$), fused with confidence-adaptive weights. With GPT-4o it reports a mean ARI of 0.746 on the 450 test builds of MFCI-Bench~\cite{mfcibench}. Commercial LLMs cost money per build and require shipping proprietary code to an external service, and the HyTri authors list open-weight models as future work.
+
+This paper asks how much of HyTri's LLM benefit survives that replacement. We follow a simple order: audit the artifact before comparing, measure what local LLMs add over the strongest non-LLM baseline, explain any degradation, and only then decide when an LLM call is worth its cost. Our research questions are:
+\begin{itemize}
+\item \textbf{RQ1 (Audit).} Does the released HyTri code do what the paper describes, and how much do deviations change results?
+\item \textbf{RQ2 (Replacement).} What do the LLM signals add over HyTri without LLM when GPT-4o is replaced by four local models, where, and which component causes degradation?
+\item \textbf{RQ3 (Calibration).} How much degradation is due to the scale of the embedding similarity, and how much does label-free calibration recover?
+\item \textbf{RQ4 (Selective invocation).} Can a gate based on stack-trace confidence keep quality with fewer LLM calls, and how does it compare with control gates and an oracle?
+\end{itemize}
+Each of RQ2--RQ4 carries a falsifiable hypothesis stated before inspecting test results (Section~\ref{sec:design}).
+
+\textbf{Contributions.} (C1) An audit of the HyTri artifact that identifies two silent defects and quantifies their impact. (C2) A four-model replacement study showing that most of HyTri's advantage over BuildSheriff comes from signal fusion rather than from the LLM. (C3) A mechanism for the degradation, supported by ablation and by pairwise score distributions, and a label-free fix. (C4) A program-signal gate for selective LLM invocation evaluated against source, random and oracle gates. (C5) A reproduction package with cached outputs of all four models.
+
+\section{Background}
+\textbf{Problem.} A build $b$ has failures $F=\{f_1,\dots,f_n\}$ and a ground-truth partition by root cause. A triage method outputs a partition; we score it with the Adjusted Rand Index (ARI)~\cite{hubert1985comparing}, NMI and B$^3$ F1~\cite{amigo2009comparison}, averaged over builds.
+
+\textbf{HyTri.} For each failure pair HyTri computes $S_{\mathit{pdm}}$ (stack-frame similarity), $S_{\mathit{overlap}}$ (shared changed files), $S_{\mathit{diff}}$ (frames hitting changed diff lines), $S_{\mathit{msg}}$, $S_{\mathit{test}}$, $\Ssem$ and $\Shyp$. $\Ssem=(\cos+1)/2$ of embeddings of LLM-normalized failure signatures; $\Shyp$ compares LLM hypotheses about the responsible change. Signals are fused with base weights (0.20, 0.20, 0.18, 0.12, 0.08, 0.12, 0.10 in the paper), scaled by per-signal confidence, penalized by signal disagreement ($\lambda=0.2$), and clustered by agglomerative clustering with an adaptive threshold that uses the stack confidences $c_{\mathit{pdm}}$ and $c_{\mathit{overlap}}$ with cut-off 0.3~\cite{broide2026hytri}.
+
+\textbf{MFCI-Bench.} The benchmark synthesizes multi-fault builds from Defects4J~\cite{just2014defects4j}, Bears~\cite{madeiral2019bears} and BugSwarm~\cite{tomassi2019bugswarm}; the evaluation split has 150 builds per source (11{,}304 failures)~\cite{mfcibench}. Bears traces are truncated (median depth 1), which makes Bears the hard case for program signals. The benchmark README also reports trivial baselines: grouping by exception type reaches ARI 0.398/0.262/0.777 on the three sources.
+
+\section{Study Design}\label{sec:design}
+\textbf{Data.} We use exactly the 450 test builds of HyTri and 15 disjoint validation builds (5 per source) taken from the v1.0.0 corpus release, verified by SHA-256. Validation and test share no build.
+
+\textbf{Models.} Qwen2.5-Coder-7B-Instruct~\cite{hui2024qwen25coder} (fp16), gpt-oss-20b~\cite{openai2025gptoss} (GGUF MXFP4), DeepSeek-Coder-V2-Lite-Instruct~\cite{deepseek2024coderv2} (Q5\_K\_M) and Qwen3-Coder-30B-A3B~\cite{yang2025qwen3} (Q4\_K\_M), all with greedy decoding on two free Kaggle T4 GPUs; embeddings use bge-large-en-v1.5~\cite{xiao2024cpack} for every model. Each model processed all 465 builds (10{,}880 prompts per model). LLM outputs are cached, so every configuration of a model shares the same outputs and all tables recompute on a CPU in about 20\,s per model.
+
+\textbf{Configurations.} \emph{NoLLM}: HyTri without $\Ssem$ and $\Shyp$. \emph{Default}: GPT-4o replaced by a local model, with the released default weights. \emph{Min-Max only}: Default plus per-build Min-Max normalization of $\Ssem$. \emph{Calibrated}: Min-Max plus rebalanced weights and $\lambda=0.1$, selected on validation. \emph{Selective}: Calibrated, but the LLM is called only when $\max(c_{\mathit{pdm}},c_{\mathit{overlap}})<0.3$. Baselines: BuildSheriff~\cite{zhang2022buildsheriff}, ReBucket~\cite{dang2012rebucket}, PWOverlap and TraceSim~\cite{vasiliev2020tracesim}, rerun on the same builds. GPT-4o numbers are quoted from~\cite{broide2026hytri} for reference only.
+
+\textbf{Hypotheses.} H2: on builds with deep traces (Defects4J, BugSwarm), $|\Delta\mathrm{ARI}|$ between LLM and NoLLM is below 0.02; rejected if a 95\% CI lies outside $\pm0.02$. H3: Min-Max only is not worse than Calibrated; rejected if Calibrated is significantly better after Holm correction. H4: Selective is within 0.01 ARI of Calibrated while calling the LLM on at most 30\% of builds.
+
+\textbf{Statistics.} Two-sided Wilcoxon signed-rank tests on per-build ARI~\cite{wilcoxon1992individual} with Holm correction~\cite{holm1979simple} over the 12 comparisons per model, win/tie/loss counts, rank-biserial effect size~\cite{kerby2014simple}, and 95\% bootstrap CIs~\cite{efron1993bootstrap} (10{,}000 resamples) both over builds and over root-cause clusters, because MFCI builds reuse the same faults and are not independent~\cite{arcuri2011practical}.
+
+\section{RQ1: Artifact Audit}
+Reading the released code against the paper revealed two deviations. (i) The hypothesis generator and the change-aware clusterer call \texttt{openai\_client.\_call\_openai}, a method that does not exist. A broad \texttt{except} swallows the \texttt{AttributeError}, so $\Shyp$ silently falls back to a file-name matching rule and the LLM is never called for hypotheses. (ii) The default weight dictionary lacks the \texttt{diff\_line} key, so the aggregator uses 0.10 instead of the paper's 0.18.
+
+\begin{table}[t]
+\caption{Effect of the two defects (overall ARI / Bears ARI, 450 test builds)}\label{tab:audit}
+\centering\footnotesize\setlength{\tabcolsep}{3pt}
+\begin{tabular}{lcccc}
+\toprule
+Configuration & Qwen2.5 & gpt-oss & DeepSeek & Qwen3 \\
+\midrule
+Unpatched \texttt{\_call\_openai} & .559/.086 & .559/.084 & .558/.081 & .558/.079\\
+Default (patched (i), diff 0.10) & .701/.497 & .681/.435 & .715/.539 & .691/.474\\
+Both patched (diff 0.18) & .710/.557 & .690/.487 & .723/.590 & .706/.551\\
+\midrule
+NoLLM (diff 0.10 / 0.18) & \multicolumn{4}{c}{.704 / .693 (no LLM involved)}\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Table~\ref{tab:audit} quantifies both. With defect (i) unpatched, every model scores 0.558--0.559 overall and below 0.09 on Bears, 0.146 ARI \emph{below} the non-LLM branch ($p<10^{-19}$). Patching it adds 0.122--0.156 ARI ($p<10^{-20}$). Defect (ii) is minor: the paper weights add 0.008--0.016 for LLM configurations but lower NoLLM from 0.704 to 0.693. A third mismatch remains unexplained: the paper's ablation reports 0.50--0.54 ARI when an LLM signal is removed, whereas NoLLM on the released code reaches 0.704. Since the released code cannot have produced the paper's GPT-4o numbers with defect (i) present, we treat paper numbers as reference only and patch (i) in all remaining experiments; Default and NoLLM keep the released weights to reflect what users obtain.
+
+\textbf{Answer to RQ1.} The released artifact deviates from the paper in two places; one deviation reverses the conclusion about whether the LLM helps.
+
+\section{RQ2: Replacing GPT-4o with Local LLMs}
+
+\begin{table}[t]
+\caption{Results on 450 test builds (ARI per source)}\label{tab:main}
+\centering\footnotesize\setlength{\tabcolsep}{2.6pt}
+\begin{tabular}{lcccccc}
+\toprule
+Method & ARI & NMI & B$^3$F1 & D4J & Bears & BugSw.\\
+\midrule
+\textit{HyTri+GPT-4o~\cite{broide2026hytri}} & \textit{.746} & \textit{.873} & \textit{.883} & \textit{.710} & \textit{.645} & \textit{.884}\\
+Exception type~\cite{mfcibench} & -- & -- & -- & .398 & .262 & .777\\
+TraceSim & .412 & .717 & .680 & .494 & .000 & .741\\
+ReBucket & .398 & .656 & .694 & .329 & .000 & .864\\
+BuildSheriff & .617 & .778 & .832 & .559 & .498 & .795\\
+\textbf{HyTri-NoLLM} & \textbf{.704} & .821 & .843 & .713 & .534 & .866\\
+\midrule
+Default, Qwen2.5-7B & .701 & .803 & .873 & .730 & .497 & .877\\
+Default, gpt-oss-20b & .681 & .785 & .864 & .729 & .435 & .878\\
+Default, DeepSeek-V2-Lite & .715 & .816 & .876 & .727 & .539 & .878\\
+Default, Qwen3-30B-A3B & .691 & .792 & .873 & .721 & .474 & .877\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[t]
+\centering\includegraphics[width=\columnwidth]{fig/ari.pdf}
+\caption{Mean ARI of HyTri configurations for the four local LLMs on 450 test builds. Dashed: HyTri-NoLLM; dotted: BuildSheriff.}\label{fig:ari}
+\end{figure}
+
+Table~\ref{tab:main} and Fig.~\ref{fig:ari} give the main results. HyTri's non-LLM signals already beat BuildSheriff by +0.087 ARI (213/92/145 wins/ties/losses, Holm $p<10^{-5}$). Adding a local LLM in the default configuration yields 0.681--0.715 and is not significantly different from NoLLM for any model after Holm ($\Delta$ from $-0.024$ to $+0.010$). The loss concentrates on Bears, where Default scores 0.435--0.539 against 0.534 for NoLLM. A larger model does not help: the 30B mixture-of-experts model (0.691) trails the 7B model (0.701).
+
+Ablation isolates the cause. Enabling only $\Ssem$ drops Bears ARI to 0.186--0.240 for all four models, whereas enabling only $\Shyp$ keeps it at 0.513--0.624. Because the four LLMs differ but share one embedding model, and the drop appears for all of them, the culprit is the embedding signal and its score mapping rather than the LLM itself.
+
+For H2, the difference to NoLLM on BugSwarm stays within 0.013 for every configuration, but on Defects4J Default and Min-Max only exceed NoLLM by +0.008 to +0.022 with CIs excluding zero in 7 of 8 cells. H2 is therefore partly rejected: local LLMs contribute a small but detectable gain even on deep traces.
+
+\textbf{Answer to RQ2.} Most of HyTri's advantage over BuildSheriff comes from signal fusion. Default local LLMs add nothing significant and hurt Bears through $\Ssem$.
+
+\section{RQ3: Calibrating the Semantic Signal}
+
+\begin{figure*}[t]
+\centering\includegraphics[width=\textwidth]{fig/dist.pdf}
+\caption{Pairwise $\Ssem$ for failure pairs with the same and with different root causes, before (top) and after (bottom) per-build Min-Max (Qwen2.5-Coder-7B, 450 test builds; the other models look alike). Dashed lines are means.}\label{fig:dist}
+\end{figure*}
+
+Figure~\ref{fig:dist} shows why $\Ssem$ fails. Under $(\cos+1)/2$, 94--100\% of failure pairs score at least 0.80, consistent with the anisotropy of contextual embeddings~\cite{ethayarajh2019contextual}. The gap between same-cause and different-cause means is only 0.027--0.040 on Bears, 0.077--0.100 on Defects4J and 0.098--0.108 on BugSwarm: the signal is informative but compressed, so it pushes unrelated failures together. Per-build Min-Max, $\tilde S=(S-\min)/(\max-\min)$ over off-diagonal pairs, needs no labels and widens the gaps to 0.14--0.18, 0.39--0.50 and 0.48--0.51.
+
+\begin{table}[t]
+\caption{Calibration (ARI, Bears in parentheses) and Wilcoxon tests ($\Delta$ARI; Holm $p$)}\label{tab:cal}
+\centering\footnotesize\setlength{\tabcolsep}{2.5pt}
+\begin{tabular}{lccc}
+\toprule
+Model & Default & Min-Max only & Calibrated\\
+\midrule
+Qwen2.5-7B & .701 (.497) & .726 (.573) & .720 (.584)\\
+gpt-oss-20b & .681 (.435) & .730 (.583) & .721 (.593)\\
+DeepSeek-V2-Lite & .715 (.539) & .750 (.648) & .723 (.585)\\
+Qwen3-30B-A3B & .691 (.474) & .734 (.600) & .720 (.579)\\
+\midrule
+ & \multicolumn{2}{c}{Cal.\ vs NoLLM} & MM only vs Cal.\\
+\midrule
+Qwen2.5-7B & \multicolumn{2}{c}{+.015; $1.2{\times}10^{-6}$} & +.007; 1.00\\
+gpt-oss-20b & \multicolumn{2}{c}{+.017; $7.9{\times}10^{-6}$} & +.009; 0.26\\
+DeepSeek-V2-Lite & \multicolumn{2}{c}{+.018; $9.2{\times}10^{-8}$} & +.028; $6.7{\times}10^{-6}$\\
+Qwen3-30B-A3B & \multicolumn{2}{c}{+.015; $8.4{\times}10^{-6}$} & +.014; 0.046\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Table~\ref{tab:cal} reports the recovery. Calibrated reaches 0.720--0.723 and beats NoLLM significantly for all models, but only by +0.015 to +0.018 ARI (rank-biserial 0.47--0.60), with 305--331 of 450 builds tied. Under root-cause cluster bootstrap the CIs for Qwen2.5 and Qwen3-Coder touch zero, so the gain depends on a few recurring faults. Against BuildSheriff, Calibrated gains +0.102 to +0.105 with cluster-bootstrap CIs of roughly $[+0.045,+0.166]$, and NoLLM gains $[+0.025,+0.156]$; neither interval contains zero.
+
+H3 holds for all four models: Min-Max only is never worse than Calibrated and is significantly better for DeepSeek (+0.028) and Qwen3-Coder (+0.014). Weight rebalancing therefore adds nothing, consistent with the small weight sensitivity ($\pm$0.0085) reported for HyTri~\cite{broide2026hytri}. Because Min-Max only is best \emph{on test}, we report it as an ablation and do not adopt it post hoc. On Defects4J, Calibrated falls slightly below NoLLM.
+
+\textbf{Answer to RQ3.} The degradation is mainly a scale problem of $\Ssem$ that label-free Min-Max fixes; after calibration, local LLMs add about 0.015--0.018 ARI over the non-LLM branch.
+
+\section{RQ4: Selective LLM Invocation}
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[node distance=3mm and 4mm,font=\scriptsize,
+ box/.style={draw,rounded corners=2pt,align=center,minimum height=8mm,inner sep=2pt},
+ arr/.style={-{Stealth[length=1.6mm]},thick}]
+\node[box,fill=gray!10,text width=11mm](in){CI build\\failures,\\traces, diff};
+\node[box,fill=blue!6,text width=13mm,right=of in](sig){program\\signals\\($<$0.1\,s)};
+\node[box,fill=blue!25,text width=15mm,right=of sig](gate){gate: stack\\confidence\\$\ge 0.3$?};
+\node[box,fill=green!8,text width=19mm,above right=1mm and 4mm of gate](skip){skip LLM,\\NoLLM weights\\(322/450 builds)};
+\node[box,fill=red!8,text width=19mm,below right=1mm and 4mm of gate](call){call local LLM,\\Min-Max $\Ssem$\\(124/450 builds)};
+\draw[arr](in)--(sig); \draw[arr](sig)--(gate);
+\draw[arr](gate.north east)--node[above,sloped]{yes}(skip.west);
+\draw[arr](gate.south east)--node[below,sloped]{no}(call.west);
+\end{tikzpicture}
+\caption{HyTri-Selective. The gate reuses HyTri's own stack-confidence criterion. In Selective~v2 the skip branch uses NoLLM weights and the call branch (Calibrated or Min-Max only) is chosen on validation.}\label{fig:gate}
+\end{figure}
+
+\begin{table}[t]
+\caption{Selective invocation: quality, cost and control gates (overall ARI)}\label{tab:gate}
+\centering\footnotesize\setlength{\tabcolsep}{2.2pt}
+\begin{tabular}{lccccc}
+\toprule
+Variant & Calls & Qwen2.5 & gpt-oss & DeepSeek & Qwen3\\
+\midrule
+Selective (as built) & 27.6\% & .7122 & .7154 & .7127 & .7122\\
+Selective v2, call=Cal. & 27.6\% & .7199 & .7231 & .7204 & .7199\\
+Selective v2, val.-chosen & 27.6\% & .7199 & .7231 & .7420 & .7285\\
+Source gate (all Bears) & 33.3\% & .7209 & .7239 & .7212 & .7195\\
+Random gate (2{,}000 runs) & 27.6\% & .7084 & .7089 & .7094 & .7086\\
+Random 124 Bears builds & 27.6\% & .7180 & .7205 & .7183 & .7168\\
+Always call (Calibrated) & 100\% & .7196 & .7209 & .7227 & .7198\\
+\textit{Oracle NoLLM/Cal.} & \textit{20--24\%} & \textit{.7300} & \textit{.7349} & \textit{.7321} & \textit{.7313}\\
+NoLLM & 0\% & .7044 & .7044 & .7044 & .7044\\
+\midrule
+Mean latency, always (s) & & 37.3 & 37.6 & 26.9 & 20.6\\
+Mean latency, Selective (s) & & 19.3 & 17.9 & 12.8 & 10.1\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Figure~\ref{fig:gate} shows the gate, and Table~\ref{tab:gate} the results. Selective skips the LLM on 322 builds, calls it on 124 (27.6\%) and cuts mean latency by 48--53\% (median about 0.04\,s per build). As built, it is significantly below Calibrated for three models ($\Delta$ $-0.006$ to $-0.010$): its skip branch kept the Calibrated weights instead of the NoLLM weights, and on the 326 skipped builds it trails NoLLM by 0.011 ARI. With the skip branch fixed (Selective~v2) and the call branch selected on validation (Calibrated for Qwen2.5 and gpt-oss, Min-Max only for DeepSeek and Qwen3-Coder), the gate reaches 0.7199--0.7420, matching or exceeding always-call at half the latency. The validation choice coincides with the better branch on test for all four models, and H4 holds for Selective~v2. ARI is flat for gate thresholds between 0.3 and 0.6 (variation $\le$0.003).
+
+The control gates temper this result. All 124 gated builds are Bears, and a gate that calls the LLM for every Bears build performs the same; on this benchmark the program-signal gate is not better than routing by dataset name. Within Bears, however, the gate discriminates: gated Bears builds gain +0.044 to +0.137 from the LLM, the 26 skipped ones only $-0.038$ to $+0.016$, and a random choice of 124 Bears builds is worse for every model. The gate also misses 13 BugSwarm builds dominated by short traces, where Calibrated gains +0.024 to +0.036 over NoLLM. A perfect router between NoLLM and Calibrated would add only about 0.01--0.02 ARI. Fig.~\ref{fig:cost} summarizes the cost--quality trade-off.
+
+\begin{figure}[t]
+\centering\includegraphics[width=\columnwidth]{fig/cost.pdf}
+\caption{Mean latency versus ARI per configuration and model (450 test builds). Selective~v2 (stars) reaches always-call quality at about half the latency.}\label{fig:cost}
+\end{figure}
+
+\textbf{Answer to RQ4.} Calling the LLM only when stack evidence is weak halves the cost at no loss in quality once the skip branch is fixed, but on MFCI-Bench the gate is equivalent to routing by dataset.
+
+\section{Discussion}
+\textbf{When is a local LLM worth calling?} Our results support a ``tools first'' principle~\cite{sriram2026toolguided,fu2017easy}: program evidence already carries most of the triage signal, and the LLM pays off only where that evidence is missing (truncated traces). For practitioners, HyTri-NoLLM is a strong default that runs in under 0.1\,s per build and needs no GPU; local LLMs are a privacy-preserving add-on for builds with weak traces.
+
+\textbf{Implications for artifact authors.} Defect (i) was invisible: the system ran and produced plausible numbers. Catch-all exception handlers around model calls should log, count and surface fallbacks; a smoke test asserting that the LLM was actually invoked would have caught it.
+
+\textbf{Implications for embedding-based signals.} Raw cosine scores from off-the-shelf sentence embeddings should not be mixed with calibrated program signals without rescaling~\cite{li2020sentence,su2021whitening}. Per-build Min-Max is a cheap fix but assumes that each build contains at least two causes.
+
+\section{Threats to Validity}
+\textbf{Construct.} MFCI-Bench has no single-fault builds ($k\ge2$), whereas 78.5\% of real builds in BuildSheriff's data have one fault~\cite{mfcibench}; per-build Min-Max could split single-fault builds, which we could not measure. One embedding model was used for all LLMs.
+
+\textbf{Internal.} Builds reuse faults (Bears-43 appears in 55 builds; Bears-217 in 30 builds accounts for 66\% of Bears failures), so per-build tests are optimistic; we add cluster bootstrap, under which some CIs touch zero. Validation and test share no build, but 14 of 29 Bears root causes in test also occur in validation, and validation has 15 builds rather than HyTri's 150. Three models run quantized and each model was run once with greedy decoding. Our prompts process one failure per call and truncate diffs to avoid JSON truncation on T4 GPUs, unlike HyTri's batches of ten. Baseline latencies were not measured.
+
+\textbf{External.} 148 of 150 Bears builds come from one project (spoon). Latency savings depend on the share of truncated traces in the benchmark (about one third). We did not rerun GPT-4o; its numbers come from the original paper with a different embedding model.
+
+\section{Related Work}
+\textbf{Failure clustering and crash deduplication.} Call-stack similarity drives ReBucket~\cite{dang2012rebucket} and TraceSim~\cite{vasiliev2020tracesim}; GPTrace uses LLM embeddings for crash deduplication~\cite{herter2026gptrace}. BuildSheriff adds change awareness for CI builds~\cite{zhang2022buildsheriff}; coverage-free clustering~\cite{golagha2019failure}, shared root causes in SAP HANA~\cite{an2022sap} and ranking-based failure proximities~\cite{song2022evolving} target similar settings. HyTri~\cite{broide2026hytri} is the first to fuse LLM signals with these program signals for multi-fault builds; multi-fault localization is surveyed in~\cite{zakari2020multiple,an2021searching}.
+
+\textbf{LLMs for CI failures.} LogSage~\cite{xu2025logsage}, an SAP HANA case study~\cite{bui2026sap} and an analysis of GitHub Actions failure explanations~\cite{valenzuela2025gha} apply LLMs to CI logs. None of them studies open-weight models as drop-in replacements inside a fusion pipeline.
+
+\textbf{Embedding anisotropy and calibration.} Contextual embeddings occupy a narrow cone~\cite{ethayarajh2019contextual}; post-processing~\cite{mu2018allbutthetop}, flows~\cite{li2020sentence} and whitening~\cite{su2021whitening} correct it, while anisotropy is not always harmful for clustering~\cite{aitsaada2023anisotropy}. We show that in score fusion the scale, not only the geometry, matters, and that a per-instance rescaling suffices.
+
+\textbf{Selective LLM invocation.} Cascades and routers such as FrugalGPT~\cite{chen2023frugalgpt} and RouteLLM~\cite{ong2024routellm}, surveyed in~\cite{moslem2026routing}, and confidence-gated hybrids~\cite{udayagiri2026when} decide from the model's own confidence or learned routers; selective classification~\cite{geifman2017selective} abstains on low confidence. Our gate instead uses program-analysis confidence that the pipeline already computes, so it costs nothing and needs no training data.
+
+\section{Conclusion}
+Replacing GPT-4o with local open-weight LLMs in HyTri preserves quality only after two steps that the original artifact does not take: fixing a defect that silently disables the hypothesis LLM, and rescaling the embedding signal. Even then, local LLMs add 0.015--0.018 ARI over HyTri's non-LLM branch, which already beats BuildSheriff by 0.087. Calling the LLM only when stack evidence is weak halves the cost at equal quality. Future work: GPT-4o on the same builds, root-cause-disjoint validation, single-fault builds, repeated runs, and a second embedding model.
+
+\section*{Data Availability}
+Patched code, scripts, per-build results of all configurations and the cached LLM outputs of the four models (release \texttt{repro-v1}) are available at \url{https://github.com/tandn164/nguyen_ly_ky_thuat_phan_tich_ct}. \texttt{bash reproduction/fetch\_data.sh \&\& bash reproduction/run\_all.sh} rebuilds the data from MFCI-Bench (with hash checks) and recomputes every table; a clean clone reproduces all 450 builds exactly for all four models.
+
+\section*{Declarations}
+\textbf{Use of AI tools.} An AI assistant (Claude, Anthropic) was used to help write analysis and reproduction scripts and to draft and edit text. All numbers were produced by the released scripts and checked by the authors, who take responsibility for the content.
+
+\begin{thebibliography}{99}\footnotesize
+\bibitem{broide2026hytri} L.~Broide, A.~Mordoch, and R.~Stern, ``HyTri: Hybrid triage of CI failures via LLM guided semantic reasoning and change attribution,'' in \emph{Proc. ASE}, 2026, doi:10.1145/3832783.3837467.
+\bibitem{mfcibench} L.~Broide \emph{et al.}, ``MFCI-Bench: Multi-fault CI builds benchmark,'' \url{https://github.com/LiorBroideBGU/MFCI-Bench}, accessed Dec. 2026.
+\bibitem{zhang2022buildsheriff} C.~Zhang, B.~Chen, X.~Peng, and W.~Zhao, ``BuildSheriff: Change-aware test failure triage for continuous integration builds,'' in \emph{Proc. ICSE}, 2022, pp. 312--324.
+\bibitem{dang2012rebucket} Y.~Dang, R.~Wu, H.~Zhang, D.~Zhang, and P.~Nobel, ``ReBucket: A method for clustering duplicate crash reports based on call stack similarity,'' in \emph{Proc. ICSE}, 2012, pp. 1084--1093.
+\bibitem{vasiliev2020tracesim} R.~Vasiliev \emph{et al.}, ``TraceSim: A method for calculating stack trace similarity,'' in \emph{Proc. MaLTeSQuE}, 2020, pp. 25--30.
+\bibitem{herter2026gptrace} P.~Herter, V.~Ahlrichs, R.~A\c{c}ilan, and J.~Horsch, ``GPTrace: Effective crash deduplication using LLM embeddings,'' in \emph{Proc. ICSE}, 2026.
+\bibitem{just2014defects4j} R.~Just, D.~Jalali, and M.~D. Ernst, ``Defects4J: A database of existing faults to enable controlled testing studies for Java programs,'' in \emph{Proc. ISSTA}, 2014, pp. 437--440.
+\bibitem{madeiral2019bears} F.~Madeiral, S.~Urli, M.~Maia, and M.~Monperrus, ``Bears: An extensible Java bug benchmark for automatic program repair studies,'' in \emph{Proc. SANER}, 2019, pp. 468--478.
+\bibitem{tomassi2019bugswarm} D.~A. Tomassi \emph{et al.}, ``BugSwarm: Mining and continuously growing a dataset of reproducible failures and fixes,'' in \emph{Proc. ICSE}, 2019, pp. 339--349.
+\bibitem{hui2024qwen25coder} B.~Hui \emph{et al.}, ``Qwen2.5-Coder technical report,'' arXiv:2409.12186, 2024.
+\bibitem{openai2025gptoss} OpenAI, ``gpt-oss-120b \& gpt-oss-20b model card,'' arXiv:2508.10925, 2025.
+\bibitem{deepseek2024coderv2} DeepSeek-AI, ``DeepSeek-Coder-V2: Breaking the barrier of closed-source models in code intelligence,'' arXiv:2406.11931, 2024.
+\bibitem{yang2025qwen3} A.~Yang \emph{et al.}, ``Qwen3 technical report,'' arXiv:2505.09388, 2025.
+\bibitem{xiao2024cpack} S.~Xiao \emph{et al.}, ``C-Pack: Packed resources for general Chinese embeddings,'' in \emph{Proc. SIGIR}, 2024.
+\bibitem{hubert1985comparing} L.~Hubert and P.~Arabie, ``Comparing partitions,'' \emph{J. Classification}, vol.~2, no.~1, pp. 193--218, 1985.
+\bibitem{amigo2009comparison} E.~Amig\'o, J.~Gonzalo, J.~Artiles, and F.~Verdejo, ``A comparison of extrinsic clustering evaluation metrics based on formal constraints,'' \emph{Inf. Retrieval}, vol.~12, no.~4, pp. 461--486, 2009.
+\bibitem{wilcoxon1992individual} F.~Wilcoxon, ``Individual comparisons by ranking methods,'' in \emph{Breakthroughs in Statistics}. Springer, 1992, pp. 196--202.
+\bibitem{holm1979simple} S.~Holm, ``A simple sequentially rejective multiple test procedure,'' \emph{Scand. J. Statist.}, vol.~6, no.~2, pp. 65--70, 1979.
+\bibitem{kerby2014simple} D.~S. Kerby, ``The simple difference formula: An approach to teaching nonparametric correlation,'' \emph{Comprehensive Psychology}, vol.~3, 2014.
+\bibitem{efron1993bootstrap} B.~Efron and R.~J. Tibshirani, \emph{An Introduction to the Bootstrap}. Chapman \& Hall/CRC, 1993.
+\bibitem{arcuri2011practical} A.~Arcuri and L.~Briand, ``A practical guide for using statistical tests to assess randomized algorithms in software engineering,'' in \emph{Proc. ICSE}, 2011, pp. 1--10.
+\bibitem{fu2017easy} W.~Fu and T.~Menzies, ``Easy over hard: A case study on deep learning,'' in \emph{Proc. ESEC/FSE}, 2017, pp. 49--60.
+\bibitem{sriram2026toolguided} V.~Sriram, S.~Pradhan, and S.~Saha, ``Tool-guided retrieval-augmented repair for securing LLM-generated C code,'' arXiv:2607.21641, 2026.
+\bibitem{ethayarajh2019contextual} K.~Ethayarajh, ``How contextual are contextualized word representations? Comparing the geometry of BERT, ELMo, and GPT-2 embeddings,'' in \emph{Proc. EMNLP-IJCNLP}, 2019, pp. 55--65.
+\bibitem{mu2018allbutthetop} J.~Mu and P.~Viswanath, ``All-but-the-top: Simple and effective postprocessing for word representations,'' in \emph{Proc. ICLR}, 2018.
+\bibitem{li2020sentence} B.~Li \emph{et al.}, ``On the sentence embeddings from pre-trained language models,'' in \emph{Proc. EMNLP}, 2020, pp. 9119--9130.
+\bibitem{su2021whitening} J.~Su, J.~Cao, W.~Liu, and Y.~Ou, ``Whitening sentence representations for better semantics and faster retrieval,'' arXiv:2103.15316, 2021.
+\bibitem{aitsaada2023anisotropy} M.~Ait-Saada and M.~Nadif, ``Is anisotropy truly harmful? A case study on text clustering,'' in \emph{Proc. ACL}, 2023.
+\bibitem{chen2023frugalgpt} L.~Chen, M.~Zaharia, and J.~Zou, ``FrugalGPT: How to use large language models while reducing cost and improving performance,'' arXiv:2305.05176, 2023.
+\bibitem{ong2024routellm} I.~Ong \emph{et al.}, ``RouteLLM: Learning to route LLMs with preference data,'' arXiv:2406.18665, 2024.
+\bibitem{moslem2026routing} Y.~Moslem and J.~D. Kelleher, ``Dynamic model routing and cascading for efficient LLM inference: A survey,'' \emph{TMLR}, 2026.
+\bibitem{udayagiri2026when} S.~B. Udayagiri, A.~Chouhan, R.~Kanagala, and T.~Pavagada, ``When to call an LLM: A confidence-gated hybrid for cost-effective emotion recognition in conversational AI,'' arXiv:2609.17977, 2026.
+\bibitem{geifman2017selective} Y.~Geifman and R.~El-Yaniv, ``Selective classification for deep neural networks,'' in \emph{Proc. NeurIPS}, 2017.
+\bibitem{golagha2019failure} M.~Golagha, C.~Lehnhoff, A.~Pretschner, and H.~Ilmberger, ``Failure clustering without coverage,'' in \emph{Proc. ISSTA}, 2019, pp. 134--145.
+\bibitem{an2022sap} G.~An \emph{et al.}, ``Automatically identifying shared root causes of test breakages in SAP HANA,'' in \emph{Proc. ICSE-SEIP}, 2022, pp. 65--74.
+\bibitem{song2022evolving} Y.~Song, X.~Xie, X.~Zhang, Q.~Liu, and R.~Gao, ``Evolving ranking-based failure proximities for better clustering in fault isolation,'' in \emph{Proc. ASE}, 2022.
+\bibitem{zakari2020multiple} A.~Zakari \emph{et al.}, ``Multiple fault localization of software programs: A systematic literature review,'' \emph{Inf. Softw. Technol.}, vol.~124, 2020.
+\bibitem{an2021searching} G.~An, J.~Yoon, and S.~Yoo, ``Searching for multi-fault programs in Defects4J,'' in \emph{Proc. SSBSE}, 2021.
+\bibitem{xu2025logsage} W.~Xu \emph{et al.}, ``LogSage: An LLM-based framework for CI/CD failure detection and remediation with industrial validation,'' arXiv:2506.03691, 2025.
+\bibitem{bui2026sap} D.~Bui, S.~Grintz, A.~Berndt, and T.~Bach, ``Using large language models to support automation of failure management in CI/CD pipelines: A case study in SAP HANA,'' in \emph{Proc. SANER}, 2026.
+\bibitem{valenzuela2025gha} P.~Valenzuela-Toledo \emph{et al.}, ``Explaining GitHub Actions failures with large language models: Challenges, insights, and limitations,'' in \emph{Proc. ICPC}, 2025.
+\end{thebibliography}
+\end{document}
