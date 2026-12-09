@@ -68,7 +68,7 @@ Each of RQ2--RQ4 carries a falsifiable hypothesis stated before inspecting test 
 
 \textbf{Statistics.} Two-sided Wilcoxon signed-rank tests on per-build ARI~\cite{wilcoxon1992individual} with Holm correction~\cite{holm1979simple} over the 12 comparisons per model, win/tie/loss counts, rank-biserial effect size~\cite{kerby2014simple}, and 95\% bootstrap CIs~\cite{efron1993bootstrap} (10{,}000 resamples) both over builds and over root-cause clusters, because MFCI builds reuse the same faults and are not independent~\cite{arcuri2011practical}.
 
-\section{RQ1: Artifact Audit}
+\section{RQ1: Artifact Audit}\label{sec:rq1}
 Reading the released code against the paper revealed two deviations. (i) The hypothesis generator and the change-aware clusterer call \texttt{openai\_client.\_call\_openai}, a method that does not exist. A broad \texttt{except} swallows the \texttt{AttributeError}, so $\Shyp$ silently falls back to a file-name matching rule and the LLM is never called for hypotheses. (ii) The default weight dictionary lacks the \texttt{diff\_line} key, so the aggregator uses 0.10 instead of the paper's 0.18.
 
 \begin{table}[t]
@@ -230,7 +230,7 @@ The control gates temper this result. All 124 gated builds are Bears, and a gate
 
 \textbf{Internal.} Builds reuse faults (Bears-43 appears in 55 builds; Bears-217 in 30 builds accounts for 66\% of Bears failures), so per-build tests are optimistic; we add cluster bootstrap, under which some CIs touch zero. Validation and test share no build, but 14 of 29 Bears root causes in test also occur in validation, and validation has 15 builds rather than HyTri's 150. Three models run quantized and each model was run once with greedy decoding. Our prompts process one failure per call and truncate diffs to avoid JSON truncation on T4 GPUs, unlike HyTri's batches of ten. Baseline latencies were not measured.
 
-\textbf{External.} 148 of 150 Bears builds come from one project (spoon). Latency savings depend on the share of truncated traces in the benchmark (about one third). We did not rerun GPT-4o; its numbers come from the original paper with a different embedding model.
+\textbf{External.} 148 of 150 Bears builds come from one project (spoon). Latency savings depend on the share of truncated traces in the benchmark (about one third). We did not rerun GPT-4o. Our scope is fully on-premise inference, so the central comparison is against HyTri's non-LLM branch (RQ2), not a ranking of local versus commercial models. Moreover, because the released code silently disables the hypothesis LLM (Sec.~\ref{sec:rq1}), the published GPT-4o numbers were produced by code that differs from the release, and a rerun on the patched code would not reproduce their setting; the original study also uses a different embedding model. We therefore quote them for reference only.
 
 \section{Related Work}
 \textbf{Failure clustering and crash deduplication.} Call-stack similarity drives ReBucket~\cite{dang2012rebucket} and TraceSim~\cite{vasiliev2020tracesim}; GPTrace uses LLM embeddings for crash deduplication~\cite{herter2026gptrace}. BuildSheriff adds change awareness for CI builds~\cite{zhang2022buildsheriff}; coverage-free clustering~\cite{golagha2019failure}, shared root causes in SAP HANA~\cite{an2022sap} and ranking-based failure proximities~\cite{song2022evolving} target similar settings. HyTri~\cite{broide2026hytri} is the first to fuse LLM signals with these program signals for multi-fault builds; multi-fault localization is surveyed in~\cite{zakari2020multiple,an2021searching}.
