@@ -55,14 +55,55 @@ Each of RQ2--RQ4 carries a falsifiable hypothesis (Section~\ref{sec:design}). Th
 
 \textbf{HyTri.} For each failure pair HyTri computes $S_{\mathit{pdm}}$ (stack-frame similarity), $S_{\mathit{overlap}}$ (shared changed files), $S_{\mathit{diff}}$ (frames hitting changed diff lines), $S_{\mathit{msg}}$, $S_{\mathit{test}}$, $\Ssem$ and $\Shyp$. $\Ssem=(\cos+1)/2$ of embeddings of LLM-normalized failure signatures; $\Shyp$ compares LLM hypotheses about the responsible change. Signals are fused with base weights (0.20, 0.20, 0.18, 0.12, 0.08, 0.12, 0.10 in the paper), scaled by per-signal confidence, penalized by signal disagreement ($\lambda=0.2$), and clustered by agglomerative clustering with an adaptive threshold that uses the stack confidences $c_{\mathit{pdm}}$ and $c_{\mathit{overlap}}$ with cut-off 0.3~\cite{broide2026hytri}.
 
+In the released code the fused similarity of failures $i,j$ is
+\begin{equation}
+S_{ij}=\operatorname{clip}_{[0,1]}\Big(\sum_k \frac{w_k c_k}{\sum_l w_l c_l}\,S_k(i,j)-\lambda\operatorname{Var}_k S_k(i,j)\Big),\label{eq:fuse}
+\end{equation}
+where $w_k$ are base weights, $c_k$ per-build signal confidences, and the variance across signals penalizes pairs on which signals disagree. Before fusion, a complexity filter adopted from BuildSheriff puts all failures of a build into one cluster unless the change is large (more than 7 changed methods or 3 changed files) or spans several package prefixes; no signal is computed for such builds. Because $\Ssem$ enters Eq.~\eqref{eq:fuse} linearly, a signal whose values barely vary within a build acts as a near-constant offset that raises all similarities alike.
+
 \textbf{MFCI-Bench.} The benchmark synthesizes multi-fault builds from Defects4J~\cite{just2014defects4j}, Bears~\cite{madeiral2019bears} and BugSwarm~\cite{tomassi2019bugswarm}; the evaluation split has 150 builds per source (11{,}304 failures)~\cite{mfcibench}. Bears traces are truncated (median depth 1), which makes Bears the hard case for program signals. The benchmark README also reports trivial baselines: grouping by exception type reaches ARI 0.398/0.262/0.777 on the three sources.
 
 \section{Study Design}\label{sec:design}
 \textbf{Data.} We use exactly the 450 test builds of HyTri and 15 disjoint validation builds (5 per source) taken from the v1.0.0 corpus release, verified by SHA-256. Validation and test share no build. \textbf{HyTri code.} We use the HyTri implementation (package version 0.1.0, 45 files) downloaded from the replication link given in the HyTri paper (\url{https://tinyurl.com/HyTriageV1}) and committed unchanged to our repository. The unmodified copy is commit \texttt{45baa5d} of our repository (Git tree hash \texttt{4c85086b}); all patches are in commit \texttt{de98f07}, so \texttt{git diff 45baa5d de98f07 -- hytri/} shows every change. We reported both defects with the patch to the authors (\url{https://github.com/LiorBroideBGU/MFCI-Bench/issues/1}, 14 Dec 2026); no response had been received at the time of writing.
 
-\textbf{Models.} Qwen2.5-Coder-7B-Instruct~\cite{hui2024qwen25coder} (fp16), gpt-oss-20b~\cite{openai2025gptoss} (GGUF MXFP4), DeepSeek-Coder-V2-Lite-Instruct~\cite{deepseek2024coderv2} (Q5\_K\_M) and Qwen3-Coder-30B-A3B~\cite{yang2025qwen3} (Q4\_K\_M), all with greedy decoding on two free Kaggle T4 GPUs; embeddings use bge-large-en-v1.5~\cite{xiao2024cpack} for every model. Each model processed all 465 builds (10{,}880 prompts per model). LLM outputs are cached, so every configuration of a model shares the same outputs and all tables recompute on a CPU in about 20\,s per model.
+\begin{table}[t]
+\caption{The 450 test builds ($k$: faults per build; last column: test root causes that also occur in validation)}\label{tab:data}
+\centering\footnotesize\setlength{\tabcolsep}{2.4pt}
+\begin{tabular}{lrrrlc}
+\toprule
+Source & Fail. & Causes & Proj. & $k$=2/3/4/5 & In val.\\
+\midrule
+Defects4J & 1{,}787 & 193 & 14 & 45/74/19/12 & 12/193\\
+Bears & 6{,}003 & 29 & 2 & 1/10/47/92 & 14/29\\
+BugSwarm & 3{,}514 & 42 & 5 & 12/26/49/63 & 11/42\\
+\bottomrule
+\end{tabular}
+\end{table}
 
-\textbf{Configurations.} \emph{NoLLM}: HyTri without $\Ssem$ and $\Shyp$. \emph{Default}: GPT-4o replaced by a local model, with the released default weights. \emph{Min-Max only}: Default plus per-build Min-Max normalization of $\Ssem$. \emph{Calibrated}: Min-Max plus one rebalanced weight set (\texttt{static\_balanced}) and $\lambda=0.1$, shared by all four models. The validation grid preferred different settings per model (paper weights with $w_{\mathit{diff}}=0.18$ and $\lambda=0.1$ for Qwen2.5 and DeepSeek, \texttt{static\_balanced} with $\lambda=0.1$ for gpt-oss, the released defaults with $\lambda=0.2$ for Qwen3-Coder); we kept one shared setting so that all models are compared under identical weights, so Calibrated matches the validation choice only for gpt-oss. \emph{Selective}: Calibrated, but the LLM is called only when $\max(c_{\mathit{pdm}},c_{\mathit{overlap}})<0.3$. \emph{Selective v2}: the skip branch uses NoLLM and the call branch (Calibrated or Min-Max only) is chosen on validation. Baselines: BuildSheriff~\cite{zhang2022buildsheriff}, ReBucket~\cite{dang2012rebucket}, PWOverlap and TraceSim~\cite{vasiliev2020tracesim}, rerun on the same builds. GPT-4o numbers are quoted from~\cite{broide2026hytri} for reference only.
+Table~\ref{tab:data} characterizes the test set. The three sources differ sharply: Defects4J has many root causes and deep traces; Bears has few root causes, 148 of its 150 builds come from one project (spoon) and 99.7\% of its frames have no file name; BugSwarm builds are large and mostly from matsim. Because builds are synthesized from a small pool of single faults, one fault can appear in dozens of builds (Bears-43 in 55 builds), and Bears-217 alone accounts for 66\% of Bears failures. Validation and test share no build, but share root causes (last column), which we report rather than hide.
+
+\textbf{Models.} Qwen2.5-Coder-7B-Instruct~\cite{hui2024qwen25coder} (fp16), gpt-oss-20b~\cite{openai2025gptoss} (GGUF MXFP4), DeepSeek-Coder-V2-Lite-Instruct~\cite{deepseek2024coderv2} (Q5\_K\_M) and Qwen3-Coder-30B-A3B~\cite{yang2025qwen3} (Q4\_K\_M), all with greedy decoding on two free Kaggle T4 GPUs; embeddings use bge-large-en-v1.5~\cite{xiao2024cpack} for every model. Each model processed all 465 builds (10{,}880 prompts per model). Table~\ref{tab:runs} lists how each model was run. To stay within T4 memory and avoid truncated JSON, our prompts generate one hypothesis per failure (10{,}880 calls per model after de-duplication: 1{,}214 signature normalizations and 9{,}666 hypotheses), drop the long explanation field, and include at most two files $\times$ 16 diff lines, instead of HyTri's batches of ten failures. Outputs that cannot be parsed fall back to a deterministic default; Table~\ref{tab:runs} reports how often. LLM outputs are cached, so every configuration of a model shares the same outputs and all tables recompute on a CPU in about 20\,s per model.
+
+\begin{table}[t]
+\caption{Local LLM runs (fallback: prompts whose output could not be parsed)}\label{tab:runs}
+\centering\footnotesize\setlength{\tabcolsep}{2.2pt}
+\begin{tabular}{llrrr}
+\toprule
+Model & Runtime & Min. & Sig.\ fb. & Hyp.\ fb.\\
+\midrule
+Qwen2.5-Coder-7B & HF fp16 & 300 & 25 & 98\\
+gpt-oss-20b & llama.cpp MXFP4 & 307 & 13 & 56\\
+DeepSeek-V2-Lite & llama.cpp Q5\_K\_M & 221 & 166 & 62\\
+Qwen3-Coder-30B & llama.cpp Q4\_K\_M & 173 & 7 & 416\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{Configurations.} \emph{NoLLM}: HyTri without $\Ssem$ and $\Shyp$. \emph{Default}: GPT-4o replaced by a local model, with the released default weights. \emph{Min-Max only}: Default plus per-build Min-Max normalization of $\Ssem$. \emph{Calibrated}: Min-Max plus one rebalanced weight set (\texttt{static\_balanced}) and $\lambda=0.1$, shared by all four models. The validation grid preferred different settings per model (paper weights with $w_{\mathit{diff}}=0.18$ and $\lambda=0.1$ for Qwen2.5 and DeepSeek, \texttt{static\_balanced} with $\lambda=0.1$ for gpt-oss, the released defaults with $\lambda=0.2$ for Qwen3-Coder); we kept one shared setting so that all models are compared under identical weights, so Calibrated matches the validation choice only for gpt-oss. \emph{Selective}: Calibrated, but the LLM is called only when
+\begin{equation}
+\max(c_{\mathit{pdm}},c_{\mathit{overlap}})<0.3,\label{eq:gate}
+\end{equation}
+the same condition HyTri uses to choose its clustering threshold, so the gate adds no parameter. $c_{\mathit{pdm}}$ averages $\min(\text{frames}/5,1)$ times the share of application frames and is near zero for Bears, where 99.7\% of frames lack a file name. \emph{Selective v2}: the skip branch uses NoLLM and the call branch (Calibrated or Min-Max only) is chosen on validation. Baselines: BuildSheriff~\cite{zhang2022buildsheriff}, ReBucket~\cite{dang2012rebucket}, PWOverlap and TraceSim~\cite{vasiliev2020tracesim}, rerun on the same builds. GPT-4o numbers are quoted from~\cite{broide2026hytri} for reference only.
 
 \textbf{Hypotheses (confirmatory, written after the results).} H2: on builds with deep traces (Defects4J, BugSwarm), $|\Delta\mathrm{ARI}|$ between LLM and NoLLM is below 0.02; rejected if a 95\% CI lies outside $\pm0.02$. H3: Min-Max only is not worse than Calibrated; rejected if Calibrated is significantly better after Holm correction. H4: Selective is within 0.01 ARI of Calibrated while calling the LLM on at most 30\% of builds.
 
@@ -124,7 +165,27 @@ Table~\ref{tab:main} and Fig.~\ref{fig:ari} give the main results. HyTri's non-L
 
 Ablation isolates the cause. Enabling only $\Ssem$ drops Bears ARI to 0.186--0.240 for all four models, whereas enabling only $\Shyp$ keeps it at 0.513--0.624. Because the four LLMs differ but share one embedding model, and the drop appears for all of them, the culprit is the embedding signal and its score mapping rather than the LLM itself.
 
-For H2, the difference to NoLLM on BugSwarm stays within 0.013 for every configuration, but on Defects4J Default and Min-Max only exceed NoLLM by +0.008 to +0.022 with CIs excluding zero in 7 of 8 cells. H2 is therefore partly rejected: local LLMs contribute a small but detectable gain even on deep traces.
+\begin{table*}[t]
+\caption{$\Delta$ARI to HyTri-NoLLM per source, with 95\% bootstrap CIs over builds}\label{tab:src}
+\centering\footnotesize\setlength{\tabcolsep}{3pt}\resizebox{\textwidth}{!}{%
+\begin{tabular}{llccc|llccc}
+\toprule
+Model & Config. & Defects4J & Bears & BugSwarm & Model & Config. & Defects4J & Bears & BugSwarm\\
+\midrule
+Qwen2.5 & Default & +.017 [+.004,+.032] & $-$.037 [$-$.074,$-$.001] & +.011 [$-$.004,+.027] & DeepSeek & Default & +.014 [+.001,+.028] & +.005 [$-$.030,+.038] & +.013 [$-$.003,+.028]\\
+ & Calibrated & $-$.014 [$-$.033,+.004] & +.049 [+.035,+.064] & +.010 [+.003,+.019] & & Calibrated & $-$.008 [$-$.028,+.011] & +.051 [+.036,+.065] & +.013 [+.004,+.023]\\
+ & Min-Max only & +.020 [+.007,+.034] & +.039 [+.020,+.057] & +.007 [+.002,+.016] & & Min-Max only & +.015 [+.003,+.028] & +.114 [+.082,+.148] & +.009 [+.003,+.019]\\
+\midrule
+gpt-oss & Default & +.016 [+.003,+.030] & $-$.100 [$-$.141,$-$.058] & +.012 [+.004,+.022] & Qwen3 & Default & +.008 [$-$.008,+.023] & $-$.060 [$-$.094,$-$.026] & +.011 [$-$.004,+.027]\\
+ & Calibrated & $-$.016 [$-$.036,+.004] & +.059 [+.041,+.076] & +.007 [+.001,+.016] & & Calibrated & $-$.011 [$-$.032,+.009] & +.045 [+.031,+.060] & +.012 [+.004,+.023]\\
+ & Min-Max only & +.022 [+.009,+.037] & +.049 [+.020,+.078] & +.006 [+.001,+.013] & & Min-Max only & +.014 [+.001,+.027] & +.066 [+.042,+.092] & +.008 [+.002,+.017]\\
+\bottomrule
+\end{tabular}}
+\end{table*}
+
+For H2 (Table~\ref{tab:src}), the difference to NoLLM on BugSwarm stays within 0.013 for every configuration, but on Defects4J Default and Min-Max only exceed NoLLM by +0.008 to +0.022 with CIs excluding zero in 7 of 8 cells. H2 is therefore partly rejected: local LLMs contribute a small but detectable gain even on deep traces. The per-source view also shows where calibration acts: Calibrated and Min-Max only turn the Bears loss of Default ($-0.100$ to $+0.005$) into a gain of $+0.039$ to $+0.114$, while on Defects4J the rebalanced weights of Calibrated cost $0.008$--$0.016$ relative to NoLLM. The net benefit of the LLM over NoLLM therefore comes from Bears.
+
+\textbf{How large is the LLM share?} Relative to BuildSheriff, Calibrated gains $+0.102$ to $+0.105$ ARI, of which $+0.087$ is already obtained by NoLLM; the LLM thus contributes roughly one sixth of HyTri's advantage on this benchmark. Bootstrap over root-cause clusters gives $[+0.045, +0.166]$ for Calibrated vs.\ BuildSheriff and $[+0.025, +0.156]$ for NoLLM vs.\ BuildSheriff, both excluding zero, while the cluster CI for Calibrated vs.\ NoLLM touches zero for Qwen2.5 and Qwen3-Coder.
 
 \textbf{Answer to RQ2.} Most of HyTri's advantage over BuildSheriff comes from signal fusion. Default local LLMs add nothing significant and hurt Bears through $\Ssem$.
 
@@ -231,12 +292,49 @@ Qwen3 & MM & .7285 & .7335 & $-$.0051; 15/399/36 & .030 (.12)\\
 \end{tabular}
 \end{table}
 
+\begin{table}[t]
+\caption{Gate threshold sweep for Selective v2 with the Calibrated branch (ARI on test; call rate; called builds per source)}\label{tab:sweep}
+\centering\footnotesize\setlength{\tabcolsep}{2.2pt}
+\begin{tabular}{lcccccc}
+\toprule
+Thr. & Calls & D4J/Bears/BS & Qwen2.5 & gpt-oss & DeepSeek & Qwen3\\
+\midrule
+0.1 & 0.2\% & 0/1/0 & .7048 & .7048 & .7044 & .7048\\
+0.2 & 12.4\% & 0/56/0 & .7129 & .7140 & .7117 & .7116\\
+\textbf{0.3} & 27.6\% & 0/124/0 & .7199 & .7231 & .7204 & .7199\\
+0.4 & 32.2\% & 0/145/0 & .7208 & .7239 & .7212 & .7201\\
+0.5 & 34.0\% & 0/150/3 & .7221 & .7251 & .7224 & .7207\\
+0.6 & 36.9\% & 0/150/16 & .7220 & .7251 & .7224 & .7208\\
+Always & 99.1\% & 149/150/147 & .7196 & .7209 & .7227 & .7198\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{Threshold.} On validation, every threshold from 0.3 to 0.5 calls the LLM on exactly the same 5 Bears builds, so validation cannot separate them and we keep the paper's 0.3. On test (Table~\ref{tab:sweep}) ARI is flat from 0.3 to 0.6, so the result does not hinge on this choice.
+
+\textbf{Short traces outside Bears.} In BugSwarm, 14.9\% of failures have at most three frames, and 13 builds have such traces for at least half of their failures. Calibrated beats NoLLM on these 13 builds by $+0.024$ to $+0.036$, but the gate never calls the LLM for them because the file-overlap confidence stays above 0.3. We tried adding a second condition: call the LLM if the share of short-trace failures reaches a threshold $t\in\{0.3,0.5,0.7,0.9\}$ selected on validation. No validation build has many short traces outside Bears, so all thresholds tie on validation and the rule keeps the original gate. Exploratorily, with $t=0.5$ the gate also calls 26 further Bears and 12 BugSwarm builds (36.0\% of builds); on the 13 short-trace builds ARI rises from .567 to .591--.615, but over the whole test set the change is $-0.001$ to $+0.002$ and not significant for any model ($p\ge.30$), at 2--3\,s more per build. Missing these builds costs little on this benchmark; a validation set containing them is needed before changing the gate.
+
 \textbf{Answer to RQ4.} Calling the LLM only when stack evidence is weak halves the cost while losing at most 0.008 ARI against always-call with the same branch, once the skip branch is fixed; on MFCI-Bench the gate is equivalent to routing by dataset. We therefore claim a cheap, training-free criterion with documented limits, not a quality-preserving gate.
 
 \section{Exploratory Analyses}\label{sec:explore}
 The two analyses below were run after inspecting test results, use only the cached LLM outputs, and are not used to change any configuration.
 
-\textbf{Single-fault builds.} MFCI-Bench has no single-fault builds. From the 450 test builds we derive 1{,}741 single-fault sub-builds (one root cause, its failures, changed files and diffs, at least two failures each); the correct answer is always one cluster. HyTri's complexity filter collapses 930 (53.4\%) of them into one cluster before any signal is computed. On the remaining 811, the share kept as one cluster is 53.1\% for NoLLM, 62.6--63.6\% for Default, 58.9--59.8\% for Min-Max only and 60.0--60.3\% for Calibrated. Relative to Default, Min-Max splits 27--32 additional sub-builds and repairs none (sign test $p\le1.5\times10^{-8}$). The LLM advantage over NoLLM comes entirely from BugSwarm (.994 vs.\ .641); on Defects4J and Bears, Min-Max only and Calibrated are at or below NoLLM. Per-build rescaling thus does split single-fault builds, but rarely; sub-builds are not real single-fault CI builds.
+\textbf{Single-fault builds.} MFCI-Bench has no single-fault builds. From the 450 test builds we derive 1{,}741 single-fault sub-builds (one root cause, its failures, changed files and diffs, at least two failures each); the correct answer is always one cluster. HyTri's complexity filter collapses 930 (53.4\%) of them into one cluster before any signal is computed. On the remaining 811 (Table~\ref{tab:single}), the share kept as one cluster is 53.1\% for NoLLM, 62.6--63.6\% for Default, 58.9--59.8\% for Min-Max only and 60.0--60.3\% for Calibrated. Relative to Default, Min-Max splits 27--32 additional sub-builds and repairs none (sign test $p\le1.5\times10^{-8}$). The LLM advantage over NoLLM comes entirely from BugSwarm (.994 vs.\ .641); on Defects4J and Bears, Min-Max only and Calibrated are at or below NoLLM. Per-build rescaling thus does split single-fault builds, but rarely; sub-builds are not real single-fault CI builds.
+
+\begin{table}[t]
+\caption{Single-fault sub-builds kept as one cluster (811 sub-builds not collapsed by the complexity filter; range over the four LLMs)}\label{tab:single}
+\centering\footnotesize\setlength{\tabcolsep}{3pt}
+\begin{tabular}{lcccc}
+\toprule
+Config. & All (\%) & D4J (175) & Bears (466) & BugSw.\ (170)\\
+\midrule
+NoLLM & 53.1 & .657 & .444 & .641\\
+Default & 62.6--63.6 & .663--.680 & .476--.496 & .994\\
+Min-Max only & 58.9--59.8 & .623--.663 & .418--.444 & .994\\
+Calibrated & 60.0--60.3 & .640--.646 & .440--.444 & .994\\
+\bottomrule
+\end{tabular}
+\end{table}
 
 \textbf{Normalization schemes.} We replace Min-Max in Min-Max only by z-score followed by a sigmoid, tanh (factor 0.01)~\cite{jain2005score}, per-build rank scaling, and All-but-the-Top~\cite{mu2018allbutthetop} fitted on all test signatures (Table~\ref{tab:norm}). Every per-build rescaling clearly beats no normalization, confirming the scale diagnosis. Min-Max is adequate but not optimal: z-score is never below Min-Max and is significantly better (Holm) for Qwen2.5 and Qwen3-Coder. With the standard factor, tanh barely spreads cosine scores and is significantly worse for three models; All-but-the-Top is unstable across models. Because this comparison was made on test, we keep Min-Max as the main configuration.
 
@@ -258,14 +356,20 @@ Qwen3 & .6906 & .7335 & .7426$^{*}$ & .7485$^{*}$ & .7400 & .7171$^{*}$\\
 \section{Discussion}
 \textbf{When is a local LLM worth calling?} Our results support a ``tools first'' principle~\cite{sriram2026toolguided,fu2017easy}: program evidence already carries most of the triage signal, and the LLM pays off only where that evidence is missing (truncated traces). For practitioners, HyTri-NoLLM is a strong default that runs in under 0.1\,s per build and needs no GPU; local LLMs are a privacy-preserving add-on for builds with weak traces.
 
+\textbf{Why is HyTri-NoLLM so strong?} On the audited code, NoLLM reaches 0.704 ARI, far above the 0.50--0.54 that the HyTri ablation reports when the LLM signals are removed. We could not trace this gap to a specific difference in the released code. Possible causes are differences between the evaluation code behind the paper and the release, or differences in how the ablation removed the signals. Until resolved, comparisons of LLM-based triage against ``no LLM'' should be run on the same code base rather than quoted across papers.
+
+\textbf{Practical recommendation.} For a team adopting HyTri on premise, our results suggest a staged deployment: run HyTri-NoLLM for every build (under 0.1\,s, no GPU); enable a local LLM, with per-build rescaling of the embedding signal, only for builds whose stack evidence is weak; and monitor the fraction of fallbacks, since one model (Qwen3-Coder) fell back on 4.3\% of hypothesis prompts. With a 7B model on a single T4, the LLM branch costs 20--40\,s per called build, which is acceptable for nightly triage but not for interactive use.
+
 \textbf{Implications for artifact authors.} Defect (i) was invisible: the system ran and produced plausible numbers. Catch-all exception handlers around model calls should log, count and surface fallbacks; a smoke test asserting that the LLM was actually invoked would have caught it.
+
+\textbf{Lessons for replication.} Three practices made the defects and their impact visible: (1) caching every LLM output, so that all configurations of a model share identical inputs and all tables recompute on a CPU; (2) always reporting a strong non-LLM configuration of the same pipeline next to LLM configurations; and (3) comparing a variant against the reference that differs from it in exactly one factor, which in our case revealed both the wrong skip branch of the first Selective version and the same-branch loss of Selective~v2.
 
 \textbf{Implications for embedding-based signals.} Raw cosine scores from off-the-shelf sentence embeddings should not be mixed with calibrated program signals without rescaling~\cite{li2020sentence,su2021whitening}. Per-build Min-Max is a cheap fix but assumes that each build contains at least two causes; z-score normalization is a candidate default to be confirmed on a larger validation set.
 
 \section{Threats to Validity}
 \textbf{Construct.} MFCI-Bench has no single-fault builds ($k\ge2$), whereas 78.5\% of real builds in BuildSheriff's data have one fault~\cite{mfcibench}; on 1{,}741 single-fault sub-builds derived from the test builds, per-build Min-Max splits 27--32 more than no normalization (Sec.~\ref{sec:explore}), but sub-builds are not real single-fault CI builds. One embedding model was used for all LLMs.
 
-\textbf{Internal.} Builds reuse faults (Bears-43 appears in 55 builds; Bears-217 in 30 builds accounts for 66\% of Bears failures), so per-build tests are optimistic; we add cluster bootstrap, under which some CIs touch zero. Validation and test share no build, but 14 of 29 Bears root causes in test also occur in validation, and validation has 15 builds rather than HyTri's 150. Three models run quantized and each model was run once with greedy decoding. Our prompts process one failure per call and truncate diffs to avoid JSON truncation on T4 GPUs, unlike HyTri's batches of ten. Baseline latencies were not measured. Hypotheses H2--H4 were written after the results, and Sec.~\ref{sec:explore} was run after inspecting test results.
+\textbf{Internal.} Builds reuse faults (Bears-43 appears in 55 builds; Bears-217 in 30 builds accounts for 66\% of Bears failures), so per-build tests are optimistic; we add cluster bootstrap, under which some CIs touch zero. Validation and test share no build, but 14 of 29 Bears root causes in test also occur in validation, and validation has 15 builds rather than HyTri's 150. Three models run quantized and each model was run once with greedy decoding. Our prompts process one failure per call and truncate diffs to avoid JSON truncation on T4 GPUs, unlike HyTri's batches of ten. Baseline latencies were not measured. Hypotheses H2--H4 were written after the results, and Sec.~\ref{sec:explore} was run after inspecting test results. LLM fallbacks differ across models (7 to 166 signatures, 56 to 416 hypotheses), so part of the between-model variation may reflect parsing robustness rather than model quality.
 
 \textbf{External.} 148 of 150 Bears builds come from one project (spoon). Latency savings depend on the share of truncated traces in the benchmark (about one third). We did not rerun GPT-4o. Our scope is fully on-premise inference, so the central comparison is against HyTri's non-LLM branch (RQ2), not a ranking of local versus commercial models. Moreover, because the released code silently disables the hypothesis LLM (Sec.~\ref{sec:rq1}), the published GPT-4o numbers were produced by code that differs from the release, and a rerun on the patched code would not reproduce their setting; the original study also uses a different embedding model. We therefore quote them for reference only.
 
@@ -275,6 +379,10 @@ Qwen3 & .6906 & .7335 & .7426$^{*}$ & .7485$^{*}$ & .7400 & .7171$^{*}$\\
 \textbf{LLMs for CI failures.} LogSage~\cite{xu2025logsage} (precision above 98\% on 367 cases), an SAP HANA case study~\cite{bui2026sap} and an analysis of GitHub Actions failure explanations~\cite{valenzuela2025gha} apply LLMs to CI logs. None of them studies open-weight models as drop-in replacements inside a fusion pipeline.
 
 \textbf{Embedding anisotropy and calibration.} Contextual embeddings occupy a narrow cone~\cite{ethayarajh2019contextual}; post-processing~\cite{mu2018allbutthetop}, flows~\cite{li2020sentence} and whitening~\cite{su2021whitening} correct it, while anisotropy is not always harmful for clustering~\cite{aitsaada2023anisotropy}. Score normalization before fusion is classic in metasearch~\cite{fox1994combination,montague2001relevance} and multimodal biometrics~\cite{jain2005score}, which compare Min-Max, z-score and tanh. Our per-build Min-Max is such a per-query normalization; what we add is the diagnosis that, in HyTri, the embedding signal is scale-compressed relative to program signals, evidence that this holds across four local models, and the condition $k\ge2$ under which per-build rescaling is safe.
+
+\textbf{Multi-fault builds and localization.} Most fault-localization techniques assume a single fault, while simultaneous faults can mask or amplify one another~\cite{zakari2020multiple}; An et al.\ mine Defects4J versions that truly contain several faults~\cite{an2021searching}. Clustering failures by the fault that causes them is a standard preprocessing step for parallel debugging~\cite{song2022evolving}. MFCI-Bench instead composes $k\in\{2,\dots,5\}$ single faults into one build, which gives exact ground truth but no single-fault builds; our sub-build analysis (Sec.~\ref{sec:explore}) is a first, indirect check of that gap.
+
+\textbf{Statistics in SE experiments.} We follow the guidance of Arcuri and Briand~\cite{arcuri2011practical} on non-parametric tests and effect sizes, and add cluster bootstrap because MFCI builds share faults; with 450 dependent builds, per-build $p$-values alone overstate certainty.
 
 \textbf{Selective LLM invocation.} Cascades and routers such as FrugalGPT~\cite{chen2023frugalgpt} and RouteLLM~\cite{ong2024routellm}, surveyed in~\cite{moslem2026routing}, and confidence-gated hybrids~\cite{udayagiri2026when} decide from the model's own confidence or learned routers; selective classification~\cite{geifman2017selective} abstains on low confidence. Our gate instead uses program-analysis confidence that the pipeline already computes, so it costs nothing and needs no training data.
 
