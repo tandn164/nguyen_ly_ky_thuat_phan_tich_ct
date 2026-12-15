@@ -29,4 +29,16 @@ for t in qwen gptoss deepseek qwen3coder; do
   [ -f cache/llm_cache_$t.json ] && continue
   curl -fL "$OUR_REL/llm_cache_$t.json.gz" | gunzip > cache/llm_cache_$t.json
 done
+# 4) Cache LLM trên 78 build validation mới không trùng lỗi gốc (việc 2.4, docs/preregistration.md)
+for t in qwen gptoss deepseek qwen3coder; do
+  [ -f cache/llm_cache_${t}_valdisjoint.json ] && continue
+  curl -fL "$OUR_REL/llm_cache_${t}_valdisjoint.json.gz" | gunzip > cache/llm_cache_${t}_valdisjoint.json
+done
+( cd cache && sha256sum -c - <<'SUMS'
+476ecb617f72c69bc16e80b64a408a75d48fcf15381241cd6ff280e6c9769cea  llm_cache_qwen_valdisjoint.json
+d116c8d2bafe1e265e5bb35281190f1b485710d8e882276dee0f4540d3493bc7  llm_cache_gptoss_valdisjoint.json
+4356b5d44fb1f30174c8e1c8cb3607fe765b4d0bce86f3892525c88ec0c980cc  llm_cache_deepseek_valdisjoint.json
+3e4600215508e7439dfe956ef5c6fd1d05aded37ce61913d20576ca824678750  llm_cache_qwen3coder_valdisjoint.json
+SUMS
+)
 echo "Xong. Tiếp theo: bash reproduction/run_all.sh"

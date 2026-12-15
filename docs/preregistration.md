@@ -35,4 +35,20 @@ Ngày viết: 14/12/2026. Tệp này phải được commit và đẩy lên kho 
 
 ## 6. Sai lệch so với kế hoạch
 
-(Chưa có. Ghi ở đây, kèm ngày, nếu có thay đổi sau khi bắt đầu chạy.)
+Ghi ngày 15/12/2026, sau khi chạy. Phần 1 đến 5 ở trên giữ nguyên như bản commit 7e61564.
+
+1. **Cỡ tập validation.** Bears chỉ có 26 build thỏa điều kiện không trùng lỗi gốc với tập test, nên mỗi nguồn lấy 26 build (tổng 78 build, 2.657 failure), đúng quy tắc "lấy tối đa có thể" ở mục 2. Nhật ký chọn: `reproduction/results/val_disjoint_selection.json`.
+2. **Notebook Kaggle.** Dùng đúng bốn kernel của lượt chạy 465 build. Chỉ đổi tệp đầu vào, tên tệp đầu ra, sửa lỗi `max()` trên danh sách rỗng (tập mới không có build test) và bỏ bước chấm điểm trên Kaggle. Prompt, mô hình, lượng tử hóa và tham số giải mã không đổi.
+3. **Họ phép kiểm của Holm.** Mục 5 ghi "Holm trong từng mô hình" nhưng không nói gồm những phép kiểm nào. Nhóm áp dụng Holm trên các phép kiểm xác nhận của cùng mô hình: P1, P2, và P3 nếu áp dụng.
+4. **Cách hiểu P4.** "Cấu hình" được hiểu là lựa chọn ở mục 3.1 và 3.2 (trọng số, λ, chuẩn hóa). Kết quả khi tính cả ngưỡng cổng cũng được báo cáo; hai cách cho cùng kết luận (1/4).
+5. **Ngưỡng cổng gần như không chọn được.** Trên 78 build validation, ở ngưỡng 0,2 và 0,3 cổng không gọi LLM build nào; ở 0,4 và 0,5 chỉ gọi 1 và 2 build. Lý do: build Bears của tập mới có độ tin cậy stack từ 0,40 trở lên, khác 124 build Bears của tập test (đều dưới 0,3). Lựa chọn ngưỡng vì vậy chủ yếu do luật hòa quyết định.
+
+## 7. Kết quả (15/12/2026)
+
+Script: `reproduction/scripts/val_disjoint_confirm.py`; số liệu: `reproduction/results/val_disjoint/val_disjoint_confirm.json`.
+
+- **P1 không bị bác bỏ.** Cấu hình chọn trên validation (luôn gọi LLM) cao hơn NoLLM (0,7044) ở cả bốn mô hình, +0,015 đến +0,036. Khoảng tin cậy 95% theo cụm lỗi gốc chỉ chứa 0 ở Qwen3-Coder-30B-A3B (1/4, ngưỡng bác bỏ 3/4).
+- **P2 không bị bác bỏ.** Chênh lệch giữa Selective và cấu hình luôn gọi cùng nhánh từ −0,009 đến +0,001; gpt-oss-20b kém 0,0089 và có ý nghĩa sau Holm, nhưng chưa vượt ngưỡng 0,01.
+- **P3 không bị bác bỏ.** z-score + sigmoid được chọn ở gpt-oss-20b và DeepSeek-Coder-V2-Lite; Min-Max không cao hơn có ý nghĩa ở mô hình nào.
+- **P4 không đạt.** Cấu hình chọn trên validation trùng cấu hình tốt nhất trên test ở 1/4 mô hình (gpt-oss-20b); hạng của cấu hình được chọn trên test là 5, 1, 10, 11 trong 12. Validation 78 build không dự đoán được cấu hình tốt nhất trên test.
+

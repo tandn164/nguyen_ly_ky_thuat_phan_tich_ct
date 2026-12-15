@@ -13,3 +13,5 @@ $PY $S/run_baselines450.py     # TraceSim, PWOverlap, ReBucket, BuildSheriff tr�
 $PY $S/rerun_3b.py             # RQ1 vá lỗi, phân bố S_semantic, quét ngưỡng cổng, BugSwarm stack ngắn
 $PY $S/bs_ci.py                # bootstrap theo build và theo cụm so với BuildSheriff
 $PY $S/fig_sem.py && $PY $S/fig1.py
+$PY $S/build_val_disjoint.py   # 78 build validation không trùng lỗi gốc (việc 2.4)
+$PY $S/val_disjoint_confirm.py # thực nghiệm đăng ký trước, P1-P4 (Bảng 19)

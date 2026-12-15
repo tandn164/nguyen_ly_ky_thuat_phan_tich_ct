@@ -27,6 +27,11 @@ bash reproduction/run_all.sh      # khoảng 10 phút trên CPU
 | `rerun_3b.py` | RQ1 trước/sau vá lỗi, phân bố S_semantic, quét ngưỡng cổng, nhóm stack ngắn BugSwarm | `results/buoc3b.json` |
 | `bs_ci.py` | Wilcoxon, rank-biserial, bootstrap theo build và theo cụm so với BuildSheriff | in ra màn hình |
 | `fig_sem.py`, `fig1.py` | Vẽ Hình 1 và hình phân bố S_semantic | `results/*.png` |
+| `selective_v2_same_branch.py` | Selective v2 so với luôn gọi cùng nhánh (Bảng 13b) | `results/exploratory/selv2_same_branch.json` |
+| `exploratory_norm_single.py <tag> <norm\|single>` | So các cách chuẩn hóa (Bảng 17) và build con một lỗi (Bảng 16) | `results/exploratory/` |
+| `gate_short_stack.py` | Thêm điều kiện stack ngắn vào cổng (Bảng 18) | `results/exploratory/gate_short_stack.json` |
+| `build_val_disjoint.py` | Chọn 78 build validation không trùng lỗi gốc với tập test (seed 20261214) | `data/val_disjoint_builds.json`, `results/val_disjoint_selection.json` |
+| `val_disjoint_confirm.py` | Thực nghiệm đăng ký trước: chọn cấu hình trên 78 build, chạy test một lần, kiểm P1–P4 (Bảng 19) | `results/val_disjoint/val_disjoint_confirm.json` |
 
 Các script dùng chung `run_rqs_clean.py`, `export_pilot_45.py`, `run_evaluation.py` nằm ở thư mục `scripts/` của kho.
 
