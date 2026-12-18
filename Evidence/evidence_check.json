@@ -1,0 +1,167 @@
+[
+ {
+  "id": 1,
+  "claim": "450 build test, 11.304 failure; Bears-217 có trong 30 build và chiếm 66% failure Bears; Bears-43 có trong 55 build",
+  "where": "Table I; Threats",
+  "stated": "450; 11304; 30; 66%; 55",
+  "recomputed": "450; 11304; 30; 66%; 55",
+  "pass_": true,
+  "data": "MFCI-Bench data/eval @9dced35",
+  "program": "build_full465.py",
+  "status": "Đã kiểm chứng"
+ },
+ {
+  "id": 2,
+  "claim": "HyTri-NoLLM 0,7044 vượt BuildSheriff 0,6174 (+0,087)",
+  "where": "Table IV; Abstract",
+  "stated": ".7044 / .6174",
+  "recomputed": "0.7044 / 0.6174",
+  "pass_": true,
+  "data": "results/kaggle/*_per_build.csv; full450_baselines.csv",
+  "program": "verify_repro.py; run_baselines450.py; bs_ci.py",
+  "status": "Đã kiểm chứng"
+ },
+ {
+  "id": 3,
+  "claim": "Khi chưa vá lỗi _call_openai, ARI chỉ 0,558–0,559",
+  "where": "Table III",
+  "stated": ".558–.559",
+  "recomputed": "0.5584–0.5590",
+  "pass_": true,
+  "data": "cache LLM 465 build",
+  "program": "rerun_3b.py",
+  "status": "Đã kiểm chứng"
+ },
+ {
+  "id": 4,
+  "claim": "LLM cục bộ ở cấu hình mặc định: ARI 0,6805–0,7147, không mô hình nào khác NoLLM có ý nghĩa sau Holm",
+  "where": "Table IV; Sec. V",
+  "stated": ".6805–.7147; Holm p > .05",
+  "recomputed": "0.6805–0.7147; p chưa hiệu chỉnh nhỏ nhất 0.040, sau Holm ≥ 0.079",
+  "pass_": true,
+  "data": "results/kaggle",
+  "program": "verify_repro.py; evidence_check.py",
+  "status": "Đã kiểm chứng; lưu ý p chưa hiệu chỉnh của một mô hình là 0,04"
+ },
+ {
+  "id": 5,
+  "claim": "Calibrated 0,7196–0,7227, hơn NoLLM +0,015 đến +0,018",
+  "where": "Table IV, VI",
+  "stated": ".7196–.7227; +.015–+.018",
+  "recomputed": "0.7196–0.7227; +0.015–+0.018",
+  "pass_": true,
+  "data": "results/kaggle",
+  "program": "verify_repro.py; rerun_3b.py",
+  "status": "Đã kiểm chứng"
+ },
+ {
+  "id": 6,
+  "claim": "Cổng Selective gọi LLM ở 27,6% build, thời gian trung bình khoảng một nửa",
+  "where": "Table VII",
+  "stated": "27.6%; ≈ 0.5",
+  "recomputed": "27.6%–27.6%; 0.48–0.52",
+  "pass_": true,
+  "data": "results/kaggle (latency_sec)",
+  "program": "selective_v2_same_branch.py",
+  "status": "Đã kiểm chứng"
+ },
+ {
+  "id": 7,
+  "claim": "Selective v2 so với luôn gọi cùng nhánh: −0,0083 đến +0,0022; DeepSeek kém có ý nghĩa (Holm 0,005)",
+  "where": "Table VIII",
+  "stated": "−.0083…+.0022; Holm .005",
+  "recomputed": "-0.0083…+0.0022; Holm 0.005",
+  "pass_": true,
+  "data": "results/kaggle",
+  "program": "selective_v2_same_branch.py",
+  "status": "Đã kiểm chứng"
+ },
+ {
+  "id": 8,
+  "claim": "1.741 build con một lỗi, 930 (53,4%) bị bộ lọc gom; Min-Max tách sai thêm 27–32 build con so với Default",
+  "where": "Table X",
+  "stated": "1741; 930; 27–32",
+  "recomputed": "1741; 930; 27–32",
+  "pass_": true,
+  "data": "cache LLM 465 build",
+  "program": "exploratory_norm_single.py single",
+  "status": "Thăm dò (làm sau khi xem test)"
+ },
+ {
+  "id": 9,
+  "claim": "z-score + sigmoid không thấp hơn Min-Max ở mô hình nào, cao hơn có ý nghĩa ở 2/4",
+  "where": "Table XI",
+  "stated": "0 thấp hơn; 2/4",
+  "recomputed": "0 thấp hơn; 2/4",
+  "pass_": true,
+  "data": "cache LLM 465 build",
+  "program": "exploratory_norm_single.py norm; exploratory_summary.py",
+  "status": "Thăm dò (làm sau khi xem test)"
+ },
+ {
+  "id": 10,
+  "claim": "Thêm điều kiện stack ngắn vào cổng: −0,001 đến +0,002, không có ý nghĩa (p ≥ 0,30)",
+  "where": "Sec. VII",
+  "stated": "−.001…+.002; p ≥ .30",
+  "recomputed": "-0.0008…+0.0019; p ≥ 0.30",
+  "pass_": true,
+  "data": "cache LLM 465 build",
+  "program": "gate_short_stack.py",
+  "status": "Thăm dò (làm sau khi xem test)"
+ },
+ {
+  "id": 11,
+  "claim": "Thực nghiệm đăng ký trước: P1–P3 không bị bác bỏ (LLM hơn NoLLM +0,015 đến +0,036), P4 không đạt (1/4)",
+  "where": "Table XII",
+  "stated": "P1–P3 giữ; P4 1/4; +.015–+.036",
+  "recomputed": "P1 bác bỏ=False, P2=False, P3=False, P4 1/4; +0.015–+0.036",
+  "pass_": true,
+  "data": "cache LLM 78 build validation + 465 build",
+  "program": "val_disjoint_confirm.py",
+  "status": "Đã kiểm chứng (giả thuyết viết trước, commit 7e61564)"
+ },
+ {
+  "id": 12,
+  "claim": "Kiểm định không thua kém (δ = 0,01, theo cụm lỗi gốc): Selective v2 không thua kém ở 2/4 mô hình",
+  "where": "Sec. X",
+  "stated": "2/4",
+  "recomputed": "2/4",
+  "pass_": true,
+  "data": "cache LLM 465 build",
+  "program": "selective_analysis.py",
+  "status": "Phân tích lại sau khi xem test (thăm dò)"
+ },
+ {
+  "id": 13,
+  "claim": "Cổng thu 61–75% lợi ích của cổng lý tưởng; AUC 0,77–0,82 toàn tập, 0,62–0,67 trong Bears",
+  "where": "Sec. X",
+  "stated": "61–75%; .77–.82; .62–.67",
+  "recomputed": "61%–75%; 0.77–0.82; 0.62–0.67",
+  "pass_": true,
+  "data": "cache LLM 465 build",
+  "program": "selective_analysis.py",
+  "status": "Phân tích lại sau khi xem test (thăm dò)"
+ },
+ {
+  "id": 14,
+  "claim": "Validation 15 build trùng 14/29 lỗi gốc Bears với test; validation 78 build không trùng lỗi gốc nào nhưng không build Bears nào có độ tin cậy stack < 0,3",
+  "where": "Threats; Sec. IX–X",
+  "stated": "14/29; 0; 0",
+  "recomputed": "14/29; 0; 0",
+  "pass_": true,
+  "data": "MFCI-Bench + val_disjoint_builds.json",
+  "program": "val_independence.py",
+  "status": "Đã kiểm chứng"
+ },
+ {
+  "id": 15,
+  "claim": "Số đầu ra LLM không đọc được (fallback): 7–166 signature, 56–416 hypothesis",
+  "where": "Table II; Threats",
+  "stated": "7–166; 56–416",
+  "recomputed": "7–166; 56–416",
+  "pass_": true,
+  "data": "cache LLM 465 build",
+  "program": "evidence_check.py",
+  "status": "Đã kiểm chứng"
+ }
+]

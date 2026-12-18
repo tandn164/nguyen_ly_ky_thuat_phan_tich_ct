@@ -1,0 +1,184 @@
+{
+ "build_overlap": {
+  "test450&val15": 0,
+  "test450&val78": 0,
+  "val15&val78": 0
+ },
+ "root_cause_overlap": {
+  "test450&val15": {
+   "Defects4J-Real": [
+    12,
+    193
+   ],
+   "Bears-Real": [
+    14,
+    29
+   ],
+   "BugSwarm-Real": [
+    11,
+    42
+   ]
+  },
+  "test450&val78": {
+   "Defects4J-Real": [
+    0,
+    193
+   ],
+   "Bears-Real": [
+    0,
+    29
+   ],
+   "BugSwarm-Real": [
+    0,
+    42
+   ]
+  }
+ },
+ "features": {
+  "test450": {
+   "Defects4J-Real": {
+    "n": 150,
+    "sc": 1,
+    "gate_calls": 0
+   },
+   "Bears-Real": {
+    "n": 150,
+    "sc": 0,
+    "gate_calls": 124
+   },
+   "BugSwarm-Real": {
+    "n": 150,
+    "sc": 3,
+    "gate_calls": 0
+   }
+  },
+  "val15": {
+   "Defects4J-Real": {
+    "n": 5,
+    "sc": 0,
+    "gate_calls": 0
+   },
+   "Bears-Real": {
+    "n": 5,
+    "sc": 0,
+    "gate_calls": 5
+   },
+   "BugSwarm-Real": {
+    "n": 5,
+    "sc": 0,
+    "gate_calls": 0
+   }
+  },
+  "val78": {
+   "Defects4J-Real": {
+    "n": 26,
+    "sc": 0,
+    "gate_calls": 0
+   },
+   "Bears-Real": {
+    "n": 26,
+    "sc": 0,
+    "gate_calls": 0
+   },
+   "BugSwarm-Real": {
+    "n": 26,
+    "sc": 6,
+    "gate_calls": 0
+   }
+  }
+ },
+ "summary": {
+  "test450": {
+   "Defects4J-Real": {
+    "n": 150,
+    "conf_median": 0.9797619047619047,
+    "conf_lt_0_3": 0,
+    "failures_median": 8.0,
+    "k_mean": 2.986666666666667,
+    "short_circuit": 1,
+    "gate_calls": 0
+   },
+   "Bears-Real": {
+    "n": 150,
+    "conf_median": 0.21642857142857144,
+    "conf_lt_0_3": 124,
+    "failures_median": 15.0,
+    "k_mean": 4.533333333333333,
+    "short_circuit": 0,
+    "gate_calls": 124
+   },
+   "BugSwarm-Real": {
+    "n": 150,
+    "conf_median": 0.8545454545454545,
+    "conf_lt_0_3": 0,
+    "failures_median": 16.0,
+    "k_mean": 4.086666666666667,
+    "short_circuit": 3,
+    "gate_calls": 0
+   }
+  },
+  "val15": {
+   "Defects4J-Real": {
+    "n": 5,
+    "conf_median": 0.9752747252747254,
+    "conf_lt_0_3": 0,
+    "failures_median": 6.0,
+    "k_mean": 3.6,
+    "short_circuit": 0,
+    "gate_calls": 0
+   },
+   "Bears-Real": {
+    "n": 5,
+    "conf_median": 0.23159614723082214,
+    "conf_lt_0_3": 5,
+    "failures_median": 19.0,
+    "k_mean": 4.8,
+    "short_circuit": 0,
+    "gate_calls": 5
+   },
+   "BugSwarm-Real": {
+    "n": 5,
+    "conf_median": 0.6266666666666667,
+    "conf_lt_0_3": 0,
+    "failures_median": 16.0,
+    "k_mean": 4.2,
+    "short_circuit": 0,
+    "gate_calls": 0
+   }
+  },
+  "val78": {
+   "Defects4J-Real": {
+    "n": 26,
+    "conf_median": 1.0,
+    "conf_lt_0_3": 0,
+    "failures_median": 5.0,
+    "k_mean": 2.0384615384615383,
+    "short_circuit": 0,
+    "gate_calls": 0
+   },
+   "Bears-Real": {
+    "n": 26,
+    "conf_median": 0.6,
+    "conf_lt_0_3": 0,
+    "failures_median": 6.0,
+    "k_mean": 2.3076923076923075,
+    "short_circuit": 0,
+    "gate_calls": 0
+   },
+   "BugSwarm-Real": {
+    "n": 26,
+    "conf_median": 0.5,
+    "conf_lt_0_3": 0,
+    "failures_median": 95.0,
+    "k_mean": 2.1923076923076925,
+    "short_circuit": 6,
+    "gate_calls": 0
+   }
+  }
+ },
+ "mwu_conf_val78_vs_test": {
+  "Defects4J-Real": 0.09560956757776796,
+  "Bears-Real": 5.927987751274117e-16,
+  "BugSwarm-Real": 0.0005910803763665964
+ }
+}

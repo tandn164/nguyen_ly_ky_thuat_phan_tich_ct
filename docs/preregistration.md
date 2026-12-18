@@ -43,6 +43,8 @@ Ghi ngày 15/12/2026, sau khi chạy. Phần 1 đến 5 ở trên giữ nguyên 
 4. **Cách hiểu P4.** "Cấu hình" được hiểu là lựa chọn ở mục 3.1 và 3.2 (trọng số, λ, chuẩn hóa). Kết quả khi tính cả ngưỡng cổng cũng được báo cáo; hai cách cho cùng kết luận (1/4).
 5. **Ngưỡng cổng gần như không chọn được.** Trên 78 build validation, ở ngưỡng 0,2 và 0,3 cổng không gọi LLM build nào; ở 0,4 và 0,5 chỉ gọi 1 và 2 build. Lý do: build Bears của tập mới có độ tin cậy stack từ 0,40 trở lên, khác 124 build Bears của tập test (đều dưới 0,3). Lựa chọn ngưỡng vì vậy chủ yếu do luật hòa quyết định.
 
+6. **Phân tích lại P2 bằng kiểm định không thua kém (ghi ngày 17/12/2026, sau khi đã có kết quả).** Điều kiện bác bỏ P2 ở mục 4 chỉ bác bỏ khi Selective kém có ý nghĩa; không bác bỏ theo cách này chỉ có nghĩa là "chưa thấy kém hơn", không đủ để kết luận không thua kém. Wilcoxon cũng không phù hợp vì 87–89% build có chênh lệch bằng 0. Nhóm giữ nguyên kết luận P2 theo đúng điều kiện đã đăng ký, và báo cáo thêm kiểm định không thua kém một phía với biên 0,01 (cận dưới khoảng tin cậy một phía 95% bằng bootstrap theo cụm lỗi gốc, kiểm định hoán vị đổi dấu theo cụm, Holm trên 4 mô hình). Với cấu hình chọn theo kế hoạch này, không thua kém chỉ chứng minh được ở 1/4 mô hình (Qwen3-Coder-30B-A3B). Đây là phân tích làm sau khi xem kết quả, không phải giả thuyết đăng ký trước. Script: `reproduction/scripts/selective_analysis.py`.
+
 ## 7. Kết quả (15/12/2026)
 
 Script: `reproduction/scripts/val_disjoint_confirm.py`; số liệu: `reproduction/results/val_disjoint/val_disjoint_confirm.json`.

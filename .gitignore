@@ -53,3 +53,5 @@ results/rq2_ablation_test_30.csv
 results/rq2_tuning_summary.json
 results/rq3_summary_table.csv
 results/rq3_comparison_30.csv
+# sinh lại bởi rerun_3b.py trong run_all.sh
+reproduction/results/dist_*.npz

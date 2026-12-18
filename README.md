@@ -1,8 +1,32 @@
 # HyTri-Selective: phân loại lỗi CI đa lỗi với LLM mã nguồn mở cục bộ
 
-Đề tài **Nhóm 6KH, học phần IT5440** (Nguyên lý và Kỹ thuật Phân tích Chương trình, Đại học Bách Khoa Hà Nội).
+Đề tài **Nhóm 06KH, học phần IT5440** (Nguyên lý và Kỹ thuật Phân tích Chương trình, Đại học Bách Khoa Hà Nội), định hướng Khoa học. Giảng viên: PGS.TS. Huỳnh Quyết Thắng.
 
-Nhóm đánh giá lại HyTri (Broide và cộng sự, ASE 2026) khi thay GPT-4o và `text-embedding-3-small` bằng LLM mã nguồn mở chạy cục bộ, trên đúng **450 build test** của MFCI-Bench, với 4 mô hình: Qwen2.5-Coder-7B-Instruct, gpt-oss-20b, DeepSeek-Coder-V2-Lite-Instruct, Qwen3-Coder-30B-A3B-Instruct (embedding BAAI/bge-large-en-v1.5).
+Bài báo tiếng Anh: *How Much of LLM-Guided CI Failure Triage Survives Local Models? An Audit and Replacement Study of HyTri* (xem [bai-bao/main.pdf](bai-bao/main.pdf)).
+
+Nhóm đánh giá lại HyTri (Broide và cộng sự, ASE 2026) khi thay GPT-4o bằng LLM mã nguồn mở chạy cục bộ, trên đúng **450 build test** của MFCI-Bench, với 4 mô hình: Qwen2.5-Coder-7B-Instruct, gpt-oss-20b, DeepSeek-Coder-V2-Lite-Instruct, Qwen3-Coder-30B-A3B-Instruct (embedding BAAI/bge-large-en-v1.5).
+
+Thành viên và phân công: [CONTRIBUTIONS.md](CONTRIBUTIONS.md).
+
+## Sản phẩm chính thức
+
+| Sản phẩm | Đường dẫn |
+|---|---|
+| Bài báo khoa học (PDF, LaTeX, hình) | [bai-bao/main.pdf](bai-bao/main.pdf), [bai-bao/main.tex](bai-bao/main.tex), [bai-bao/fig/](bai-bao/fig/) |
+| Báo cáo tiểu luận (PDF, Word) | [tiểu luận/tieu-luan-v6.pdf](tiểu%20luận/tieu-luan-v6.pdf), [tiểu luận/tieu-luan-v6.docx](tiểu%20luận/tieu-luan-v6.docx) |
+| Slide bảo vệ (PDF, PowerPoint) | [slide/Slide_Nhom6KH_IT5440_BaoVe.pdf](slide/Slide_Nhom6KH_IT5440_BaoVe.pdf), [slide/Slide_Nhom6KH_IT5440_BaoVe.pptx](slide/Slide_Nhom6KH_IT5440_BaoVe.pptx); slide các lần báo cáo tiến độ giữ trong [slide/](slide/) |
+| Tài liệu tham khảo, chiến lược tìm kiếm, bảng đối chiếu tính mới | [Reference/README.md](Reference/README.md), [Reference/NOVELTY_MATRIX.md](Reference/NOVELTY_MATRIX.md) |
+| Mã nguồn và công cụ | [hytri/](hytri/) (HyTri đã vá), [scripts/](scripts/), [notebooks/](notebooks/) (chạy LLM trên Kaggle), [reproduction/](reproduction/) |
+| Cài đặt | [INSTALL.md](INSTALL.md) |
+| Tái lập (ví dụ nhỏ, tính lại từ dữ liệu đã lưu, chạy lại LLM) | [REPRODUCE.md](REPRODUCE.md) |
+| Hồ sơ kiểm chứng (khẳng định ↔ bằng chứng) | [Evidence/README.md](Evidence/README.md) |
+| Giả thuyết đăng ký trước | [docs/preregistration.md](docs/preregistration.md) |
+| Bảng giải trình nhận xét của giảng viên | [REVIEW_RESPONSE.md](REVIEW_RESPONSE.md) |
+| Phân công và đóng góp | [CONTRIBUTIONS.md](CONTRIBUTIONS.md) |
+| Sử dụng công cụ AI | [AI_USAGE.md](AI_USAGE.md) |
+| Đề xuất nghiên cứu tiếp theo | [Research/BLUEPRINT.md](Research/BLUEPRINT.md) |
+
+Ánh xạ với cấu trúc gợi ý trong thông báo: Paper → `bai-bao/`; Report → `tiểu luận/`; Code → `hytri/`, `scripts/`, `notebooks/`, `reproduction/`; Presentation → `slide/`; Reference, Evidence, Research giữ nguyên tên.
 
 ## Kết quả chính (ARI trung bình trên 450 build test)
 
@@ -11,33 +35,32 @@ Nhóm đánh giá lại HyTri (Broide và cộng sự, ASE 2026) khi thay GPT-4o
 | BuildSheriff (không LLM) | 0,6174 | 0,6174 | 0,6174 | 0,6174 |
 | HyTri-NoLLM | 0,7044 | 0,7044 | 0,7044 | 0,7044 |
 | HyTri + LLM (mặc định) | 0,7014 | 0,6805 | 0,7147 | 0,6906 |
-| HyTri + LLM (hiệu chỉnh) | 0,7196 | 0,7209 | 0,7227 | 0,7198 |
-| HyTri-Selective | 0,7122 | 0,7154 | 0,7127 | 0,7122 |
+| HyTri + LLM (hiệu chỉnh, Calibrated) | 0,7196 | 0,7209 | 0,7227 | 0,7198 |
+| HyTri-Selective v2 (gọi LLM ở 27,6% build) | 0,7199 | 0,7231 | 0,7420 | 0,7285 |
 
-Phân tích đầy đủ nằm trong tiểu luận, thư mục `tiểu luận/`.
+1. Mã HyTri công bố có hai lỗi âm thầm; một lỗi làm nhánh hypothesis không bao giờ gọi LLM (ARI 0,559 nếu không vá).
+2. Phần lớn lợi thế của HyTri so với BuildSheriff đến từ hợp nhất tín hiệu chương trình (NoLLM +0,087); LLM cục bộ ở cấu hình mặc định không thêm gì có ý nghĩa.
+3. Nguyên nhân là thang đo của điểm embedding (nén vào vùng ≥ 0,80); chuẩn hóa Min-Max theo build phục hồi, LLM sau hiệu chỉnh thêm +0,015 đến +0,018 (thực nghiệm đăng ký trước: +0,015 đến +0,036).
+4. Cổng Selective giảm khoảng một nửa thời gian. Kiểm định không thua kém (biên 0,01, theo cụm lỗi gốc) chỉ chứng minh được ở 2/4 mô hình; cổng thu 61–75% lợi ích của cổng lý tưởng.
+
+Tái lập trên CPU: xem [REPRODUCE.md](REPRODUCE.md). Kiểm chứng 15 khẳng định chính: `python reproduction/scripts/evidence_check.py`.
 
 ## Cấu trúc kho
 
 ```text
+bai-bao/          Bài báo tiếng Anh (LaTeX, PDF, hình, script vẽ hình)
+tiểu luận/        Tiểu luận, bảng giải trình (bản LUU-TRU_* là bản pilot cũ, giữ để đối chiếu)
+slide/            Slide bảo vệ và slide các lần báo cáo tiến độ
+Reference/        Tài liệu tham khảo, chiến lược tìm kiếm, bảng đối chiếu tính mới
 hytri/            Mã HyTri, đã vá trực tiếp 2 lỗi (xem bên dưới)
-scripts/          Script của nhóm: run_rqs_clean.py, export_dataset_split.py, check_cache.py, run_evaluation.py, ...
-notebooks/        Notebook Kaggle sinh cache LLM và embedding
-reproduction/     Gói tái lập kết quả 450 build (README riêng)
-data/             Tập pilot 45 build và cache Qwen của pilot (kết quả các lần báo cáo trước)
-results/          Kết quả pilot 30 build test (lần báo cáo 2)
-slide/, tiểu luận/  Slide và tiểu luận
+scripts/          Mã đánh giá dùng chung: run_rqs_clean.py, export_pilot_45.py, run_evaluation.py, ...
+notebooks/        Script chạy LLM trên Kaggle: kaggle_full465/ (465 build), kaggle_valdisjoint/ (78 build)
+reproduction/     Gói tái lập: script phân tích, kết quả từng build, hướng dẫn
+Evidence/         Hồ sơ kiểm chứng khẳng định khoa học
+Research/         Đề xuất nghiên cứu tiếp theo
+docs/             Giả thuyết đăng ký trước, tài liệu phụ
+data/, results/   Tập pilot 45 build và kết quả pilot (lịch sử, các lần báo cáo đầu)
 ```
-
-## Tái lập kết quả 450 build (CPU, không cần API)
-
-```bash
-python -m venv .venv && source .venv/bin/activate     # Windows: .venv\Scripts\activate
-pip install -e . -r reproduction/requirements.txt
-bash reproduction/fetch_data.sh    # tải MFCI-Bench, corpus (kiểm SHA-256) và cache LLM từ Release repro-v1
-bash reproduction/run_all.sh
-```
-
-`verify_repro.py` in `n_mismatch=0` cho cả 4 mô hình khi kết quả khớp từng build với lượt chạy Kaggle. Chi tiết từng bước: [reproduction/README.md](reproduction/README.md).
 
 ## Các bản vá trong `hytri/`
 
