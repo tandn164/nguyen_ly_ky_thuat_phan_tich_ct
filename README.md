@@ -1,6 +1,6 @@
 # HyTri-Selective: phân loại lỗi CI đa lỗi với LLM mã nguồn mở cục bộ
 
-Đề tài **Nhóm 06KH, học phần IT5440** (Nguyên lý và Kỹ thuật Phân tích Chương trình, Đại học Bách Khoa Hà Nội), định hướng Khoa học. Giảng viên: PGS.TS. Huỳnh Quyết Thắng.
+Đề tài **Nhóm 13 CNTT (đề tài 06KH), học phần IT5440** (Nguyên lý và Kỹ thuật Phân tích Chương trình, Đại học Bách Khoa Hà Nội), định hướng Khoa học. Giảng viên: PGS.TS. Huỳnh Quyết Thắng.
 
 Bài báo tiếng Anh: *How Much of LLM-Guided CI Failure Triage Survives Local Models? An Audit and Replacement Study of HyTri* (xem [bai-bao/main.pdf](bai-bao/main.pdf)).
 

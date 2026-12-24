@@ -1,6 +1,6 @@
 # Bảng giải trình tiếp thu nhận xét của giảng viên (REVIEW_RESPONSE)
 
-Nhóm 06KH, học phần IT5440. Tệp này gom các bảng giải trình theo từng lần đánh giá. Bản Word/PDF đầy đủ nằm trong thư mục `tiểu luận/`.
+Nhóm 13 CNTT (đề tài 06KH), học phần IT5440. Tệp này gom các bảng giải trình theo từng lần đánh giá. Bản Word/PDF đầy đủ nằm trong thư mục `tiểu luận/`.
 
 | Lần | Căn cứ | Bảng giải trình |
 |---|---|---|

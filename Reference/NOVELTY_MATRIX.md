@@ -19,7 +19,7 @@ Số trong ngoặc vuông là số thứ tự tài liệu tham khảo của ti�
 | FrugalGPT [22], RouteLLM [23], Moslem và Kelleher [43] | | | | ✓ | ◐ | | | ✓ | (cần dữ liệu huấn luyện bộ định tuyến) | |
 | Selective classification [24], Udayagiri và cs. [44] | | | | ◐ | | | | ✓ | ◐ | |
 | Arcuri và Briand [28] | | | | | | | | | | ◐ (hướng dẫn thống kê SE) |
-| **Nhóm 06KH (công trình này)** | ✓ | ✓ | ✓ | ✓ | ✓ (4 mô hình) | ✓ | ✓ | ✓ | ✓ | ✓ |
+| **Nhóm 13 CNTT, đề tài 06KH (công trình này)** | ✓ | ✓ | ✓ | ✓ | ✓ (4 mô hình) | ✓ | ✓ | ✓ | ✓ | ✓ |
 
 ## 2. Kế thừa gì, giải quyết hạn chế nào, đóng góp mới ở đâu
 

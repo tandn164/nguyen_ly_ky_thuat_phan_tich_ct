@@ -1,6 +1,6 @@
 # Đề xuất nghiên cứu tiếp theo (Research Blueprint)
 
-Nhóm 06KH, đề tài HyTri-Selective. Tài liệu này nêu phương án phát triển công trình sau học phần. Mọi phương án công bố sẽ được thống nhất với giảng viên trước khi gửi bài hoặc đăng arXiv.
+Nhóm 13 CNTT (đề tài 06KH), đề tài HyTri-Selective. Tài liệu này nêu phương án phát triển công trình sau học phần. Mọi phương án công bố sẽ được thống nhất với giảng viên trước khi gửi bài hoặc đăng arXiv.
 
 ## 1. Kết quả hiện có có thể kế thừa
 

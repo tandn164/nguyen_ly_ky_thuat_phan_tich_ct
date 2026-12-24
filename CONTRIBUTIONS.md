@@ -1,6 +1,6 @@
 # Phân công và đóng góp của thành viên
 
-Nhóm 06KH, học phần IT5440. Đề tài: HyTri-Selective với LLM mã nguồn mở cục bộ. Giảng viên: PGS.TS. Huỳnh Quyết Thắng.
+Nhóm 13 CNTT (đề tài 06KH), học phần IT5440. Đề tài: HyTri-Selective với LLM mã nguồn mở cục bộ. Giảng viên: PGS.TS. Huỳnh Quyết Thắng.
 
 Tệp này ghi phân công theo ba giai đoạn của đề tài. Vai trò ghi theo phân loại CRediT. Nội dung tương ứng trong tiểu luận: Phụ lục C.
 

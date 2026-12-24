@@ -1,4 +1,4 @@
-# Gói tái lập HyTri-Selective (Nhóm 6KH, IT5440)
+# Gói tái lập HyTri-Selective (Nhóm 13 CNTT, đề tài 06KH, IT5440)
 
 Thư mục này chứa mọi thứ để chạy lại các số liệu trên **450 build test + 15 build validation** của MFCI-Bench trong tiểu luận, chỉ bằng CPU, không cần API hay GPU. Đầu ra LLM (sinh trên Kaggle) được dùng lại qua cache.
 
