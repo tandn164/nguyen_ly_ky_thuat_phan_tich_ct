@@ -71,7 +71,7 @@ claim(4, 'LLM cục bộ ở cấu hình mặc định: ARI 0,6805–0,7147, kh�
 cv = [m(P[t][0]['HyTri+LLM (Calibrated)']) for t in TAGS]
 claim(5, 'Calibrated 0,7196–0,7227, hơn NoLLM +0,015 đến +0,018', 'Table IV, VI', '.7196–.7227; +.015–+.018',
       f'{min(cv):.4f}–{max(cv):.4f}; +{min(cv) - nol:.3f}–+{max(cv) - nol:.3f}', round(min(cv), 4) == .7196 and round(max(cv), 4) == .7227,
-      'results/kaggle', 'verify_repro.py; rerun_3b.py')
+      'results/kaggle', 'verify_repro.py; rerun_3b.py', 'Số liệu khớp; cấu hình Calibrated trùng lựa chọn trên validation 15 build chỉ ở gpt-oss-20b')
 # 6. Selective: tỷ lệ gọi và thời gian
 calls = [np.mean([P[t][1]['HyTri-Selective (Proposed)'][i] > 1.0 for i in ids]) for t in TAGS]
 lr = [np.mean([P[t][1]['HyTri-Selective (Proposed)'][i] for i in ids]) / np.mean([P[t][1]['HyTri+LLM (Calibrated)'][i] for i in ids]) for t in TAGS]
@@ -111,7 +111,7 @@ p1 = [V['models'][t]['test']['tests']['P1']['d'] for t in TAGS]
 claim(11, 'Thực nghiệm đăng ký trước: P1–P3 không bị bác bỏ (LLM hơn NoLLM +0,015 đến +0,036), P4 không đạt (1/4)', 'Table XII', 'P1–P3 giữ; P4 1/4; +.015–+.036',
       f"P1 bác bỏ={V['verdict']['P1']['rejected']}, P2={V['verdict']['P2']['rejected']}, P3={V['verdict']['P3']['rejected']}, P4 {V['verdict']['P4']['match_cfg']}/4; +{min(p1):.3f}–+{max(p1):.3f}",
       not V['verdict']['P1']['rejected'] and not V['verdict']['P2']['rejected'] and V['verdict']['P4']['match_cfg'] == 1,
-      'cache LLM 78 build validation + 465 build', 'val_disjoint_confirm.py', 'Đã kiểm chứng (giả thuyết viết trước, commit 7e61564)')
+      'cache LLM 78 build validation + 465 build', 'val_disjoint_confirm.py', 'Số liệu khớp; giả thuyết viết trước (commit 7e61564) nhưng khi viết đã biết kết quả test của cấu hình tương tự (sai lệch 7)')
 # 12-14. phân tích nộp lần 3
 SA = json.load(open(RES / 'selective_analysis' / 'summary.json'))
 ni = sum(1 for t in TAGS if SA[t]['ni']['v2_vs_always_same_branch']['lb_cluster'] > -0.01 and SA[t]['ni']['v2_vs_always_same_branch']['p_perm_cluster_holm'] < .05)
@@ -144,6 +144,28 @@ claim(15, 'Số đầu ra LLM không đọc được (fallback): 7–166 signatu
       f"{min(v[0] for v in fb.values())}–{max(v[0] for v in fb.values())}; {min(v[1] for v in fb.values())}–{max(v[1] for v in fb.values())}",
       min(v[0] for v in fb.values()) == 7 and max(v[0] for v in fb.values()) == 166 and min(v[1] for v in fb.values()) == 56 and max(v[1] for v in fb.values()) == 416,
       'cache LLM 465 build', 'evidence_check.py')
+
+# 16-19. góp ý 23/12 (final_review_analysis.py)
+FR = json.load(open(RES / 'final_review' / 'summary.json'))
+v78 = [FR[t]['val78'] for t in TAGS]; loss = [v['always'] - v['nollm'] for v in v78]
+claim(16, 'Trên 78 build mới, cổng không gọi LLM lần nào: Selective = NoLLM = 0,6796, mất 0,015 đến 0,044 ARI', 'Table XV; Abstract',
+      '0 lần gọi; .6796; .015–.044', f"{max(v['calls'] for v in v78)} lần gọi; {v78[0]['selective']:.4f}; {min(loss):.3f}–{max(loss):.3f}",
+      max(v['calls'] for v in v78) == 0 and all(abs(v['selective'] - v['nollm']) < 1e-12 for v in v78) and round(v78[0]['nollm'], 4) == .6796
+      and round(min(loss), 3) == .015 and round(max(loss), 3) == .044, 'cache LLM 78 build validation', 'final_review_analysis.py', 'Thăm dò (phân tích sau, tập nhỏ)')
+bs = [FR[t]['test450']['by_source']['BugSwarm-Real']['sel_minus_always'] for t in TAGS]
+claim(17, 'Ở BugSwarm, Selective v2 kém luôn gọi cùng nhánh 0,007 đến 0,010 và không mô hình nào đạt biên 0,01', 'Table XIV', '−.010…−.007; 0/4',
+      f"{min(b['mean'] for b in bs):+.4f}…{max(b['mean'] for b in bs):+.4f}; {sum(b['lb95_one_sided'] > -.01 for b in bs)}/4",
+      round(min(b['mean'] for b in bs), 3) == -.010 and round(max(b['mean'] for b in bs), 3) == -.007 and sum(b['lb95_one_sided'] > -.01 for b in bs) == 0,
+      'cache LLM 465 build', 'final_review_analysis.py', 'Phân tích lại sau khi xem test (thăm dò)')
+rg = [FR[t]['test450']['retained_gain'] for t in TAGS]
+claim(18, 'Selective v2 giữ lại 103%, 114%, 82%, 83% lợi ích của cấu hình luôn gọi; biên 0,01 bằng 60–66% (Calibrated) và 22–34% (Min-Max only) lợi ích đó', 'Table XIII; Sec. X',
+      '103/114/82/83%; 60–66%; 22–34%', '/'.join(f'{100*r:.0f}' for r in rg) + '%; ' + '/'.join(f"{100*FR[t]['margin_sensitivity']['delta_over_gain']:.0f}" for t in TAGS) + '%',
+      [round(100 * r) for r in rg] == [103, 114, 82, 83], 'cache LLM 465 build', 'final_review_analysis.py', 'Phân tích lại sau khi xem test (thăm dò)')
+gv = [v - V['models'][t]['val']['nollm'] for t in TAGS for v in V['models'][t]['val']['grid'].values()]
+gt = [v - V['models'][t]['test']['nollm'] for t in TAGS for v in V['models'][t]['test']['grid'].values()]
+claim(19, 'Cả 12 cấu hình của lưới đều hơn NoLLM trên test (+0,009 đến +0,053) và trên 78 build mới (+0,002 đến +0,055)', 'Sec. IX; preregistration mục 6',
+      '48/48; +.009–+.053; +.002–+.055', f"{sum(d > 0 for d in gt)}/{len(gt)} và {sum(d > 0 for d in gv)}/{len(gv)}; +{min(gt):.3f}–+{max(gt):.3f}; +{min(gv):.3f}–+{max(gv):.3f}",
+      all(d > 0 for d in gt + gv) and len(gt) == 48, 'cache LLM 78 build validation + 465 build', 'val_disjoint_confirm.py', 'Số liệu khớp; cho thấy P1 và P3 gần như không thể sai')
 
 json.dump(C, open(OUTD / 'evidence_check.json', 'w'), ensure_ascii=False, indent=1)
 for c in C: print(f"{c['id']:2d} {'PASS' if c['pass_'] else 'FAIL'} | {c['claim'][:70]} | in bài: {c['stated']} | tính lại: {c['recomputed']}")

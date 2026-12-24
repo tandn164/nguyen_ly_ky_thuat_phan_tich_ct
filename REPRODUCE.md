@@ -35,7 +35,7 @@ Ví dụ này cho thấy cơ chế chính của bài: build có stack cụt (đ�
 
 ```bash
 bash reproduction/run_all.sh                     # mọi kết quả trung gian, bảng và hình
-python reproduction/scripts/evidence_check.py    # đối chiếu 15 khẳng định chính với con số trong bài
+python reproduction/scripts/evidence_check.py    # đối chiếu 19 khẳng định chính với con số trong bài
 ```
 
 `run_all.sh` chạy lần lượt các script dưới đây. Có thể chạy riêng từng script.

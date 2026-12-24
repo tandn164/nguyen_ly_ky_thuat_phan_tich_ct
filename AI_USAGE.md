@@ -14,10 +14,22 @@ Nhóm quyết định câu hỏi nghiên cứu, giả thuyết, cấu hình th�
 
 1. **Mọi con số đều sinh ra từ script trong kho.** Script đọc dữ liệu công khai (MFCI-Bench, commit `9dced35`) và cache LLM đã lưu (Release `repro-v1`, có SHA-256), không có số nhập tay.
 2. **Đối chiếu với lượt chạy độc lập.** `verify_repro.py` chạy lại 4 cấu hình bằng mã HyTri trong kho và so từng build với kết quả do notebook Kaggle tự tính: khớp 450/450 build, sai khác lớn nhất bằng 0, ở cả 4 mô hình.
-3. **Đối chiếu khẳng định với số liệu.** `evidence_check.py` tính lại 15 khẳng định chính và so với con số in trong bài (xem [Evidence/README.md](Evidence/README.md)).
+3. **Đối chiếu khẳng định với số liệu.** `evidence_check.py` tính lại 19 khẳng định chính và so với con số in trong bài (xem [Evidence/README.md](Evidence/README.md)).
 4. **Cài đặt trên máy sạch.** Clone mới, môi trường mới, chạy theo [INSTALL.md](INSTALL.md): khớp toàn bộ.
 5. **Kiểm tra lỗi do AI gây ra.** Các lỗi đã phát hiện và sửa trong quá trình làm, ví dụ: một script dùng closure Python sai làm điểm validation bằng điểm test (phát hiện vì kết quả trùng bất thường, đã sửa); câu chữ khẳng định mạnh hơn số liệu (giảng viên chỉ ra ở các lần đánh giá, đã sửa và ghi trong [REVIEW_RESPONSE.md](REVIEW_RESPONSE.md)); dùng Wilcoxon cho kết luận không thua kém (nhóm tự phát hiện ở lần nộp 3, đã thay bằng kiểm định đúng).
 6. **Giảng viên đánh giá độc lập** qua ba lần đánh giá, có tự tính lại số liệu từ dữ liệu thô.
+7. **Thành viên tự chạy lại và đếm tay.** Trước khi nộp bản cuối, mỗi thành viên tự chạy lại một kết quả thuộc phần mình trình bày trên máy của mình (danh sách ở [CONTRIBUTIONS.md](CONTRIBUTIONS.md), mục 4.2). Đinh Thanh Tùng đếm tay số build được giúp và bị hại ở Defects4J (lợi ích ARI lớn hơn 0,01 và nhỏ hơn −0,01) từ tệp `per_build_<tag>.csv`, khớp với script: qwen 11/13, gpt-oss 11/16, deepseek 17/3, qwen3-coder 18/4.
+
+| Thành viên | Đã kiểm phần nào |
+|---|---|
+| Chu Thanh Lâm | `evidence_check.py`: 19/19 khẳng định khớp |
+| Trương Quốc Việt | `verify_repro.py qwen`: khớp Kaggle 450/450 build |
+| Nguyễn Đức Tân | `run_baselines450.py`: BuildSheriff 0,6174 |
+| Đặng Nhật Minh | `final_review_analysis.py`: cổng trên 78 build, kết quả theo nguồn |
+| Nguyễn Hữu Đạt | `selective_v2_same_branch.py`, `demo_one_build.py` |
+| Vũ Dương Minh | `val_independence.py`: tính độc lập của hai tập validation |
+| Tạ Công Minh | `selective_analysis.py`: kiểm định không thua kém |
+| Đinh Thanh Tùng | Demo `synthetic_bears_8110`; đếm tay bảng giúp/hại Defects4J |
 
 ## 2. LLM là đối tượng nghiên cứu
 
@@ -53,7 +65,7 @@ Nguyên văn nằm trong hàm `make_norm_prompt` và `make_hyp_prompt` của cá
 | 465 build | Qwen3-Coder-30B-A3B | 10.880 | 7.342.669 / 891.784 | 2,7 |
 | 78 build validation | mỗi mô hình | 1.154 | gpt-oss 600.905 / 156.222; DeepSeek 677.017 / 73.744; Qwen3-Coder 577.382 / 82.258 | 0,3–0,5 |
 
-Chi phí API: **0**. Mọi mô hình chạy trên GPU T4 miễn phí của Kaggle; không dùng API trả phí. Số liệu lấy từ trường `meta` và `build_timings` của cache.
+Chi phí API: **0**. Mọi mô hình chạy trên GPU T4 miễn phí của Kaggle; không dùng API trả phí. Các lượt chạy Kaggle do Chu Thanh Lâm và Nguyễn Đức Tân thực hiện, trên tài khoản Kaggle cá nhân của hai thành viên này. Số liệu lấy từ trường `meta` và `build_timings` của cache.
 
 ### Chế độ Live và Replay
 

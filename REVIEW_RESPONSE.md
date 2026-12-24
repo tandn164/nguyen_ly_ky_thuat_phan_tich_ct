@@ -7,6 +7,27 @@ Nhóm 06KH, học phần IT5440. Tệp này gom các bảng giải trình theo t
 | 1 | Đánh giá ngày 07/12/2026 (≈ 6,1 điểm) | [BangGiaiTrinh_Nhom6KH.pdf](tiểu%20luận/BangGiaiTrinh_Nhom6KH.pdf) |
 | 2 | Đánh giá ngày 14/12/2026 (≈ 7,9 điểm) | [BangGiaiTrinh_Lan2_Nhom6KH.pdf](tiểu%20luận/BangGiaiTrinh_Lan2_Nhom6KH.pdf) và bảng ở mục 2 dưới đây |
 | 3 | Thông báo hoàn thiện ngày 16/12/2026 (yêu cầu chung và yêu cầu riêng cho 06KH) | Mục 1 dưới đây |
+| 4 | Góp ý bản cuối ngày 23/12/2026 | Mục 0 dưới đây |
+
+## 0. Góp ý bản cuối ngày 23/12/2026
+
+Bản cuối gồm tiểu luận v7 (`tiểu luận/tieu-luan-v7.pdf`), bài báo `bai-bao/main.pdf`, slide `slide/Slide_Nhom6KH_IT5440_BaoVe.pdf`. Số liệu mới do `reproduction/scripts/final_review_analysis.py` sinh ra (`reproduction/results/final_review/summary.json`) và khớp các con số thầy nêu.
+
+| Mục góp ý | Nhóm đã làm | Vị trí |
+|---|---|---|
+| 1. Cổng trên 78 build mới | Bảng NoLLM, luôn gọi, Selective kèm khoảng tin cậy theo cụm: cổng không gọi LLM lần nào, Selective = NoLLM = 0,6796, mất 0,015 đến 0,044 ARI. Kết luận: cổng không chuyển được sang tập có phân bố stack khác; tập nhỏ, phân tích làm sau. Cập nhật tóm tắt, RQ4, C4, Evidence (dòng 16), slide 16. | Bài báo Table XV, Sec. X; tiểu luận 5.8.6, Bảng 25 |
+| 2. Khai thời điểm viết preregistration | Ghi rõ: kết quả test của Calibrated, Min-Max, z-sigmoid đã có ở commit `4955dcf`, 35 giây sau commit đăng ký `7e61564`; cả 12 cấu hình hơn NoLLM trên test (+0,009 đến +0,053) và trên 78 build (+0,002 đến +0,055). P1, P3 gần như không thể sai; phần có thể sai là P4 và ngưỡng cổng. | `docs/preregistration.md` sai lệch 7 (mục 1 đến 5 giữ nguyên); bài báo Sec. IX; tiểu luận 5.7; Evidence dòng 19 |
+| 3. Một quy tắc kết luận không thua kém | Một câu nêu quy tắc kép (cận dưới > −δ và p Holm < 0,05) đặt trước bảng kết quả; nói rõ nếu chỉ dùng cận dưới thì cấu hình đăng ký trước đạt 3/4. | Bài báo Sec. X; tiểu luận 5.8.1 |
+| 4. Nguồn gốc biên 0,01 | Biên đặt trong preregistration, cỡ độ nhạy trọng số ±0,0085 của HyTri, không suy ra từ lợi ích LLM; bằng 60–66% lợi ích nhánh Calibrated, 22–34% nhánh Min-Max. Thêm cột lợi ích giữ lại (103/114/82/83%); với biên bằng nửa lợi ích, cận dưới của Selective v2 vẫn đạt cả 4 mô hình. | Bài báo Table XIII; tiểu luận 5.8.1, Bảng 24; Evidence dòng 18 |
+| 5. Kết quả theo nguồn | Bảng theo nguồn: ở BugSwarm Selective v2 kém 0,007 đến 0,010, không mô hình nào đạt biên; Defects4J bù lại ở nhánh Calibrated vì ở đó LLM hại nhiều hơn giúp. | Bài báo Table XIV; tiểu luận 5.8.5, Bảng 24; Evidence dòng 17 |
+| 6. Thiếu pandas | Thêm `pandas` vào `requirements.txt` và `pandas==3.1.2` vào `requirements-lock.txt`; chạy `run_all.sh` và `evidence_check.py` trên môi trường mới, ghi thời gian vào INSTALL.md. | `reproduction/`, INSTALL.md |
+| 7. Nhãn LaTeX trùng | Đổi nhãn thứ hai thành `tab:gateoracle`; RQ4 dẫn đúng Table VII; biên dịch lại không còn cảnh báo nhãn trùng hay tham chiếu chưa định nghĩa. | `bai-bao/main.tex` |
+| 9. Bản quyền tài liệu tham khảo | Xóa toàn bộ 23 PDF khỏi `Reference/pdf/`, chỉ giữ DOI hoặc liên kết gốc, vì nhóm không kiểm chứng được giấy phép từng bài. | `Reference/README.md` |
+| 10. Bản cũ và tag | Chuyển tiểu luận v3 đến v6 và hai bản pilot vào `tiểu luận/LUU-TRU/`; v6 là bản nộp lần 3 (tag `IT5440-R3-20261220`). Tag bản cuối đặt sau lần sửa cuối. | `tiểu luận/` |
+| Câu chữ (mục 3 của góp ý) | Bỏ "confirms", "confirmatory", "run once", "provably", "giả thuyết xác nhận", "đúng một lần"; tóm tắt bài báo viết lại (khoảng 230 từ) theo thứ tự thầy gợi ý; H4 và kiểm định không thua kém được nói rõ là hai phép so khác nhau; "pays off only" giới hạn trên tập test; Appendix A dẫn Table II; sửa dấu nháy ở hai tài liệu tham khảo; tiểu luận "+0,015 đến +0,018" và số fallback thật (7–166 signature, 56–416 hypothesis); Evidence tách "số liệu khớp" với "cấu hình chọn trên validation"; ghi chú slide trỏ về tiểu luận bản cuối, thêm ghi chú cho slide 11 đến 16. | Bài báo, tiểu luận v7, slide, Evidence |
+| Mục 4 của góp ý: RQ3 trên 78 build | Báo cấu hình không chuẩn hóa trên 78 build: gpt-oss-20b Default 0,765 so với Min-Max 0,724 (Min-Max hại 12 build, không giúp build nào); ba mô hình còn lại Min-Max cao hơn nhưng khoảng tin cậy chứa 0. "Phục hồi" giới hạn trên tập test. | Bài báo Sec. X; tiểu luận 5.8.6 |
+| Mục 4 của góp ý: tài liệu gợi ý đọc | Chưa trích dẫn Ziftci et al. và Fleming et al. vì nhóm chưa đọc được toàn văn; ghi vào Blueprint. | `Research/BLUEPRINT.md` |
+| Mục 5 của góp ý: demo | `demo_one_build.py` chạy được build của tập 78 build, ví dụ `synthetic_bears_8110 qwen` (tin cậy 0,50, NoLLM 0,000, LLM 0,571, khoảng 5 giây). | `reproduction/scripts/demo_one_build.py`; slide 20 |
 
 ## 1. Thông báo ngày 16/12/2026: yêu cầu riêng cho 06KH
 

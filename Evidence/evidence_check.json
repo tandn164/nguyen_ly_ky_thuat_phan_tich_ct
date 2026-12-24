@@ -52,7 +52,7 @@
   "pass_": true,
   "data": "results/kaggle",
   "program": "verify_repro.py; rerun_3b.py",
-  "status": "Đã kiểm chứng"
+  "status": "Số liệu khớp; cấu hình Calibrated trùng lựa chọn trên validation 15 build chỉ ở gpt-oss-20b"
  },
  {
   "id": 6,
@@ -118,7 +118,7 @@
   "pass_": true,
   "data": "cache LLM 78 build validation + 465 build",
   "program": "val_disjoint_confirm.py",
-  "status": "Đã kiểm chứng (giả thuyết viết trước, commit 7e61564)"
+  "status": "Số liệu khớp; giả thuyết viết trước (commit 7e61564) nhưng khi viết đã biết kết quả test của cấu hình tương tự (sai lệch 7)"
  },
  {
   "id": 12,
@@ -163,5 +163,49 @@
   "data": "cache LLM 465 build",
   "program": "evidence_check.py",
   "status": "Đã kiểm chứng"
+ },
+ {
+  "id": 16,
+  "claim": "Trên 78 build mới, cổng không gọi LLM lần nào: Selective = NoLLM = 0,6796, mất 0,015 đến 0,044 ARI",
+  "where": "Table XV; Abstract",
+  "stated": "0 lần gọi; .6796; .015–.044",
+  "recomputed": "0 lần gọi; 0.6796; 0.015–0.044",
+  "pass_": true,
+  "data": "cache LLM 78 build validation",
+  "program": "final_review_analysis.py",
+  "status": "Thăm dò (phân tích sau, tập nhỏ)"
+ },
+ {
+  "id": 17,
+  "claim": "Ở BugSwarm, Selective v2 kém luôn gọi cùng nhánh 0,007 đến 0,010 và không mô hình nào đạt biên 0,01",
+  "where": "Table XIV",
+  "stated": "−.010…−.007; 0/4",
+  "recomputed": "-0.0097…-0.0072; 0/4",
+  "pass_": true,
+  "data": "cache LLM 465 build",
+  "program": "final_review_analysis.py",
+  "status": "Phân tích lại sau khi xem test (thăm dò)"
+ },
+ {
+  "id": 18,
+  "claim": "Selective v2 giữ lại 103%, 114%, 82%, 83% lợi ích của cấu hình luôn gọi; biên 0,01 bằng 60–66% (Calibrated) và 22–34% (Min-Max only) lợi ích đó",
+  "where": "Table XIII; Sec. X",
+  "stated": "103/114/82/83%; 60–66%; 22–34%",
+  "recomputed": "103/114/82/83%; 66/60/22/34%",
+  "pass_": true,
+  "data": "cache LLM 465 build",
+  "program": "final_review_analysis.py",
+  "status": "Phân tích lại sau khi xem test (thăm dò)"
+ },
+ {
+  "id": 19,
+  "claim": "Cả 12 cấu hình của lưới đều hơn NoLLM trên test (+0,009 đến +0,053) và trên 78 build mới (+0,002 đến +0,055)",
+  "where": "Sec. IX; preregistration mục 6",
+  "stated": "48/48; +.009–+.053; +.002–+.055",
+  "recomputed": "48/48 và 48/48; +0.009–+0.053; +0.002–+0.055",
+  "pass_": true,
+  "data": "cache LLM 78 build validation + 465 build",
+  "program": "val_disjoint_confirm.py",
+  "status": "Số liệu khớp; cho thấy P1 và P3 gần như không thể sai"
  }
 ]

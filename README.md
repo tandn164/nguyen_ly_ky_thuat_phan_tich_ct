@@ -13,7 +13,7 @@ Thành viên và phân công: [CONTRIBUTIONS.md](CONTRIBUTIONS.md).
 | Sản phẩm | Đường dẫn |
 |---|---|
 | Bài báo khoa học (PDF, LaTeX, hình) | [bai-bao/main.pdf](bai-bao/main.pdf), [bai-bao/main.tex](bai-bao/main.tex), [bai-bao/fig/](bai-bao/fig/) |
-| Báo cáo tiểu luận (PDF, Word) | [tiểu luận/tieu-luan-v6.pdf](tiểu%20luận/tieu-luan-v6.pdf), [tiểu luận/tieu-luan-v6.docx](tiểu%20luận/tieu-luan-v6.docx) |
+| Báo cáo tiểu luận (PDF, Word) | [tiểu luận/tieu-luan-v7.pdf](tiểu%20luận/tieu-luan-v7.pdf), [tiểu luận/tieu-luan-v7.docx](tiểu%20luận/tieu-luan-v7.docx); bản cũ (v3 đến v6, v6 là bản nộp lần 3) trong [tiểu luận/LUU-TRU/](tiểu%20luận/LUU-TRU/) |
 | Slide bảo vệ (PDF, PowerPoint) | [slide/Slide_Nhom6KH_IT5440_BaoVe.pdf](slide/Slide_Nhom6KH_IT5440_BaoVe.pdf), [slide/Slide_Nhom6KH_IT5440_BaoVe.pptx](slide/Slide_Nhom6KH_IT5440_BaoVe.pptx); slide các lần báo cáo tiến độ giữ trong [slide/](slide/) |
 | Tài liệu tham khảo, chiến lược tìm kiếm, bảng đối chiếu tính mới | [Reference/README.md](Reference/README.md), [Reference/NOVELTY_MATRIX.md](Reference/NOVELTY_MATRIX.md) |
 | Mã nguồn và công cụ | [hytri/](hytri/) (HyTri đã vá), [scripts/](scripts/), [notebooks/](notebooks/) (chạy LLM trên Kaggle), [reproduction/](reproduction/) |
@@ -40,10 +40,10 @@ Thành viên và phân công: [CONTRIBUTIONS.md](CONTRIBUTIONS.md).
 
 1. Mã HyTri công bố có hai lỗi âm thầm; một lỗi làm nhánh hypothesis không bao giờ gọi LLM (ARI 0,559 nếu không vá).
 2. Phần lớn lợi thế của HyTri so với BuildSheriff đến từ hợp nhất tín hiệu chương trình (NoLLM +0,087); LLM cục bộ ở cấu hình mặc định không thêm gì có ý nghĩa.
-3. Nguyên nhân là thang đo của điểm embedding (nén vào vùng ≥ 0,80); chuẩn hóa Min-Max theo build phục hồi, LLM sau hiệu chỉnh thêm +0,015 đến +0,018 (thực nghiệm đăng ký trước: +0,015 đến +0,036).
-4. Cổng Selective giảm khoảng một nửa thời gian. Kiểm định không thua kém (biên 0,01, theo cụm lỗi gốc) chỉ chứng minh được ở 2/4 mô hình; cổng thu 61–75% lợi ích của cổng lý tưởng.
+3. Nguyên nhân là thang đo của điểm embedding (nén vào vùng ≥ 0,80); trên tập test chuẩn hóa Min-Max theo build phục hồi, LLM sau hiệu chỉnh thêm +0,015 đến +0,018. Cấu hình chọn trên 78 build validation mới cũng hơn NoLLM trên tập test (+0,015 đến +0,036; tập test đã dùng trong các phân tích trước). Trên 78 build mới, Min-Max kém cấu hình mặc định ở gpt-oss-20b (0,724 so với 0,765).
+4. Trên tập test, cổng Selective giảm khoảng một nửa thời gian. Kiểm định không thua kém (biên 0,01, theo cụm lỗi gốc; cần cả cận dưới và p Holm) chỉ được ủng hộ ở 2/4 mô hình, và ở BugSwarm không mô hình nào đạt biên. So với cấu hình luôn gọi LLM cùng nhánh, đây là phép so khác với H4 (so với Calibrated theo ước lượng điểm). Trên 78 build mới, cổng không gọi LLM lần nào nên mất toàn bộ lợi ích (0,015 đến 0,044 ARI): cổng không chuyển được sang tập có phân bố stack khác.
 
-Tái lập trên CPU: xem [REPRODUCE.md](REPRODUCE.md). Kiểm chứng 15 khẳng định chính: `python reproduction/scripts/evidence_check.py`.
+Tái lập trên CPU: xem [REPRODUCE.md](REPRODUCE.md). Kiểm chứng 19 khẳng định chính: `python reproduction/scripts/evidence_check.py`.
 
 ## Cấu trúc kho
 

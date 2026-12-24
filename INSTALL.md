@@ -27,6 +27,7 @@ pip install -e . -r reproduction/requirements.txt
 bash reproduction/fetch_data.sh            # tải dữ liệu và cache, tự kiểm SHA-256
 python reproduction/scripts/extract_val.py
 python reproduction/scripts/build_full465.py
+python reproduction/scripts/build_val_disjoint.py   # 78 build mới, cần cho val_independence.py và demo build của tập 78
 ```
 
 Kiểm tra cài đặt thành công:
@@ -40,6 +41,8 @@ Kết quả mong đợi: bốn dòng, mỗi dòng có `matched=450 ... n_mismatc
 ## Đã kiểm tra trên máy sạch
 
 Ngày 17/12/2026, trên một máy Linux khác với máy phát triển: clone mới từ GitHub, tạo môi trường ảo mới, chạy đúng các lệnh trên. Toàn bộ quá trình cài đặt, tải dữ liệu và `verify_repro.py qwen` mất khoảng 1 phút, cho `n_mismatch=0` ở cả bốn cấu hình. Cảnh báo duy nhất (`typer ... does not provide the extra 'all'`) không ảnh hưởng kết quả.
+
+Ngày 23/12/2026 (sau khi thêm `pandas` vào `requirements.txt` và `requirements-lock.txt`): thư mục mới chỉ chứa các tệp git theo dõi (chưa có dữ liệu, cache, kết quả trung gian nào ngoài kho), môi trường ảo mới, chạy `pip install -e . -r reproduction/requirements-lock.txt`, `bash reproduction/fetch_data.sh`, `bash reproduction/run_all.sh` và `python reproduction/scripts/evidence_check.py`. Cài đặt 21 giây, tải dữ liệu 7 giây, `run_all.sh` 38 phút (2.291 giây) trên CPU 4 nhân, tổng khoảng 39 phút. Kết quả: khớp 450/450 build ở cả bốn mô hình, `evidence_check.py` báo 19/19 khẳng định khớp, các tệp kết quả JSON trùng từng byte với bản trong kho.
 
 ## Chạy lại LLM (không bắt buộc, cần GPU)
 

@@ -26,4 +26,5 @@ $PY $S/gate_short_stack.py           # cổng stack ngắn (Bảng 18)
 # Nộp lần 3: cơ chế cổng, lợi ích theo build, không thua kém, độc lập validation (mục 5.8)
 $PY $S/selective_analysis.py
 $PY $S/val_independence.py
+$PY $S/final_review_analysis.py   # góp ý 23/12: cổng trên 78 build, theo nguồn, lợi ích giữ lại
 $PY bai-bao/figs.py                  # 3 hình của bài báo -> bai-bao/fig/
